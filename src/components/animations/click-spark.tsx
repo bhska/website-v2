@@ -34,6 +34,8 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparksRef = useRef<Spark[]>([]);
   const frameRef = useRef<number | null>(null);
+  const drawRef = useRef<(timestamp: number) => void>(() => {});
+  const tick = useCallback((timestamp: number) => drawRef.current(timestamp), []);
 
   // Canvas covers the viewport only (fixed), sized for the device pixel ratio.
   useEffect(() => {
@@ -116,10 +118,14 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
       });
 
       // Stop the loop once every spark has finished: no idle frames.
-      frameRef.current = sparksRef.current.length > 0 ? requestAnimationFrame(draw) : null;
+      frameRef.current = sparksRef.current.length > 0 ? requestAnimationFrame(tick) : null;
     },
-    [duration, easeFunc, extraScale, sparkColor, sparkRadius, sparkSize],
+    [duration, easeFunc, extraScale, sparkColor, sparkRadius, sparkSize, tick],
   );
+
+  useEffect(() => {
+    drawRef.current = draw;
+  }, [draw]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>): void => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -133,7 +139,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
     }));
 
     sparksRef.current.push(...newSparks);
-    if (frameRef.current === null) frameRef.current = requestAnimationFrame(draw);
+    if (frameRef.current === null) frameRef.current = requestAnimationFrame(tick);
   };
 
   return (

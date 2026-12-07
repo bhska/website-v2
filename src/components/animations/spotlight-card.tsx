@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface SpotlightCardProps extends React.PropsWithChildren {
   className?: string;
@@ -16,12 +16,20 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
   const divRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const isFocusedRef = useRef(false);
+  const positionRef = useRef({ x: 0, y: 0 });
 
   // Write straight to the overlay's style: no React re-render per mouse move.
   const setSpotlight = (x: number, y: number) => {
+    positionRef.current = { x, y };
     if (!overlayRef.current) return;
     overlayRef.current.style.background = `radial-gradient(circle at ${x}px ${y}px, ${spotlightColor}, transparent 80%)`;
   };
+
+  // The background is owned by the DOM, not React: re-apply it when the color changes.
+  useEffect(() => {
+    setSpotlight(positionRef.current.x, positionRef.current.y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spotlightColor]);
 
   const setOpacity = (value: number) => {
     if (!overlayRef.current) return;
@@ -58,7 +66,6 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
       <div
         ref={overlayRef}
         className="pointer-events-none absolute inset-0 z-[100] opacity-0 transition-opacity duration-200 ease-out"
-        style={{ background: `radial-gradient(circle at 0px 0px, ${spotlightColor}, transparent 80%)` }}
       />
       {children}
     </div>

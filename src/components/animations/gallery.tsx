@@ -419,6 +419,7 @@ class App {
   viewport!: { width: number; height: number };
   raf = 0;
   running = true;
+  disposed = false;
   visibilityObserver?: IntersectionObserver;
 
   boundOnResize!: () => void;
@@ -626,7 +627,7 @@ class App {
 
   // Pause rendering while the gallery is off-screen; resume when it scrolls back in.
   resume() {
-    if (this.running) return;
+    if (this.running || this.disposed) return;
     this.running = true;
     this.raf = window.requestAnimationFrame(this.update.bind(this));
   }
@@ -661,8 +662,9 @@ class App {
   }
 
   destroy() {
-    this.pause();
+    this.disposed = true;
     this.visibilityObserver?.disconnect();
+    this.pause();
     window.removeEventListener('resize', this.boundOnResize);
     window.removeEventListener('mousewheel', this.boundOnWheel);
     window.removeEventListener('wheel', this.boundOnWheel);
