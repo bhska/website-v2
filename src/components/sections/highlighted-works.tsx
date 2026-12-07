@@ -60,7 +60,7 @@ export function HighlightedWorks({
                 className="block space-y-3"
               >
                 <div className="bg-muted relative aspect-video overflow-hidden border">
-                  {work.images && work.images[0] ? (
+                  {work.images?.[0] ? (
                     <div className="relative h-full w-full">
                       <Image
                         src={work.images[0]}

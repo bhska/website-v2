@@ -26,9 +26,9 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
   };
 
   // The background is owned by the DOM, not React: re-apply it when the color changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-apply only when the color changes
   useEffect(() => {
     setSpotlight(positionRef.current.x, positionRef.current.y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spotlightColor]);
 
   const setOpacity = (value: number) => {

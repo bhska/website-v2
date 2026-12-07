@@ -4,7 +4,7 @@ import { Section } from '@/components/common/section';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ViewAnimation } from '@/providers/view-animation';
-import Image, { StaticImageData } from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 
 export interface ExpItemProps {
   status: string[];

@@ -1,7 +1,8 @@
-import { MDXRemote, MDXRemoteProps } from 'next-mdx-remote/rsc';
-import Image, { ImageProps } from 'next/image';
-import Link, { LinkProps } from 'next/link';
-import React, { ReactNode } from 'react';
+import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote/rsc';
+import Image, { type ImageProps } from 'next/image';
+import Link, { type LinkProps } from 'next/link';
+import type React from 'react';
+import type { ReactNode } from 'react';
 import { CodeBlock } from './code-block';
 
 type TableProps = {
@@ -76,8 +77,8 @@ function slugify(str: string): string {
     .trim() // Remove whitespace from both ends of a string
     .replace(/\s+/g, '-') // Replace spaces with -
     .replace(/&/g, '-and-') // Replace & with 'and'
-    .replace(/[^\w\-]+/g, '') // Remove all non-word characters except for -
-    .replace(/\-\-+/g, '-'); // Replace multiple - with single -
+    .replace(/[^\w-]+/g, '') // Remove all non-word characters except for -
+    .replace(/--+/g, '-'); // Replace multiple - with single -
 }
 
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
@@ -144,8 +145,5 @@ type CustomMDXProps = MDXRemoteProps & {
 };
 
 export function CustomMDX(props: CustomMDXProps) {
-  return (
-    // @ts-ignore: Suppressing type error for MDXRemote usage
-    <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />
-  );
+  return <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />;
 }
