@@ -54,6 +54,7 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: decorative hover highlight, not an interactive control
     <div
       ref={divRef}
       onMouseMove={handleMouseMove}

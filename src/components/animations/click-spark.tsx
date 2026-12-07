@@ -143,6 +143,8 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: decorative pointer effect, the click passes through to the real target
+    // biome-ignore lint/a11y/useKeyWithClickEvents: decorative pointer effect, nothing to trigger from the keyboard
     <div className="relative h-full min-h-screen w-full" onClick={handleClick}>
       <canvas
         ref={canvasRef}

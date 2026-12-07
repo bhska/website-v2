@@ -6,15 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!.next",
-      "!.vercel",
-      "!out",
-      "!build",
-      "!next-env.d.ts",
-      "!public"
-    ]
+    "includes": ["**", "!.next", "!.vercel", "!out", "!build", "!next-env.d.ts", "!public"]
   },
   "formatter": {
     "enabled": false
@@ -42,13 +34,23 @@
   },
   "overrides": [
     {
-      "includes": [
-        "src/lib/utils.ts"
-      ],
+      "includes": ["src/lib/utils.ts"],
       "linter": {
         "rules": {
           "style": {
             "useNodejsImportProtocol": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useFocusableInteractive": "warn",
+            "useSemanticElements": "warn",
+            "noRedundantRoles": "warn"
           }
         }
       }

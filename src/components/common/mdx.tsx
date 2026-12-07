@@ -13,10 +13,15 @@ type TableProps = {
 };
 
 function Table({ data }: TableProps) {
-  const headers = data.headers.map((header, index) => <th key={index}>{header}</th>);
+  const headers = data.headers.map((header, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: static columns, never reordered
+    <th key={index}>{header}</th>
+  ));
   const rows = data.rows.map((row, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: static rows, never reordered
     <tr key={index}>
       {row.map((cell, cellIndex) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: static cells, never reordered
         <td key={cellIndex}>{cell}</td>
       ))}
     </tr>
@@ -82,6 +87,7 @@ function slugify(str: string): string {
 }
 
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
+  // biome-ignore lint/correctness/noComponentHookFactories: called once per level at module scope, so each component is stable
   const CustomHeading = ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
     const slug = slugify(children as string);
 

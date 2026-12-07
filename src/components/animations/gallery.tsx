@@ -608,9 +608,9 @@ class App {
     const width = height * this.camera.aspect;
     this.viewport = { width, height };
     if (this.medias) {
-      this.medias.forEach((media) =>
-        media.onResize({ screen: this.screen, viewport: this.viewport }),
-      );
+      for (const media of this.medias) {
+        media.onResize({ screen: this.screen, viewport: this.viewport });
+      }
     }
   }
 
@@ -618,7 +618,7 @@ class App {
     this.scroll.current = lerp(this.scroll.current, this.scroll.target, this.scroll.ease);
     const direction = this.scroll.current > this.scroll.last ? 'right' : 'left';
     if (this.medias) {
-      this.medias.forEach((media) => media.update(this.scroll, direction));
+      for (const media of this.medias) media.update(this.scroll, direction);
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;
