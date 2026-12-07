@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 
+import { baseURL } from '@/resources';
+
 const OPENOBSERVE_RUM = {
   clientToken: 'rum9AU0PTzvywyJUkcy',
   applicationId: 'website-v2',
@@ -16,7 +18,7 @@ const OPENOBSERVE_RUM = {
 
 // OpenObserve only accepts RUM from these origins (ZO_CORS_ALLOWED_ORIGINS),
 // so skip localhost and preview deployments instead of sending rejected requests.
-const ALLOWED_HOSTNAMES = new Set(['bhsk.dev', 'www.bhsk.dev']);
+const ALLOWED_HOSTNAMES = new Set([baseURL, `www.${baseURL}`]);
 
 let isInitialized = false;
 
@@ -49,7 +51,8 @@ export const OpenObserveRum = () => {
       openobserveRum.startSessionReplayRecording();
     };
 
-    init().catch(() => {
+    init().catch((error) => {
+      console.error('OpenObserve RUM failed to start:', error);
       isInitialized = false;
     });
   }, []);
