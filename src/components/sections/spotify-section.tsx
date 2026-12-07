@@ -17,11 +17,11 @@ import { ViewAnimation } from '@/providers/view-animation';
 const PlayingIndicator = () => (
   <div className="flex h-3 items-end gap-[2px]">
     <span
-      className="w-[3px] animate-[soundbar_1s_ease-in-out_infinite] rounded-sm bg-[#1DB954]"
+      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm motion-reduce:animate-none bg-[#1DB954]"
       style={{ height: '100%' }}
     />
     <span
-      className="w-[3px] animate-[soundbar_1s_ease-in-out_infinite] rounded-sm bg-[#1DB954]"
+      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm motion-reduce:animate-none bg-[#1DB954]"
       style={{ animationDelay: '0.2s', height: '100%' }}
     />
   </div>
@@ -217,9 +217,9 @@ export const SpotifySection = () => {
   return (
     <Section className="py-10 md:py-12">
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.3}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.06}
         viewport={{ once: true }}
       >
         <div className="flex flex-col gap-6">

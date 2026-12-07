@@ -5,9 +5,9 @@ export default function NotFound() {
   return (
     <Section>
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.2}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.04}
         viewport={{ once: true }}
       >
         <div className="flex min-h-[75svh] w-full grow flex-col items-center justify-center">

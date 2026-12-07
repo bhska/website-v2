@@ -14,6 +14,13 @@ function debounce<T extends (...args: any[]) => void>(func: T, wait: number) {
   };
 }
 
+const reducedMotionQuery =
+  typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+function prefersReducedMotion(): boolean {
+  return reducedMotionQuery?.matches ?? false;
+}
+
 function lerp(p1: number, p2: number, t: number): number {
   return p1 + (p2 - p1) * t;
 }
@@ -344,7 +351,7 @@ class Media {
     }
 
     this.speed = scroll.current - scroll.last;
-    this.program.uniforms.uTime.value += 0.04;
+    if (!prefersReducedMotion()) this.program.uniforms.uTime.value += 0.04;
     this.program.uniforms.uSpeed.value = this.speed;
 
     const planeOffset = this.plane.scale.x / 2;
@@ -411,6 +418,9 @@ class App {
   screen!: { width: number; height: number };
   viewport!: { width: number; height: number };
   raf = 0;
+  running = true;
+  disposed = false;
+  visibilityObserver?: IntersectionObserver;
 
   boundOnResize!: () => void;
   boundOnWheel!: () => void;
@@ -612,7 +622,20 @@ class App {
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;
+    this.raf = this.running ? window.requestAnimationFrame(this.update.bind(this)) : 0;
+  }
+
+  // Pause rendering while the gallery is off-screen; resume when it scrolls back in.
+  resume() {
+    if (this.running || this.disposed) return;
+    this.running = true;
     this.raf = window.requestAnimationFrame(this.update.bind(this));
+  }
+
+  pause() {
+    this.running = false;
+    window.cancelAnimationFrame(this.raf);
+    this.raf = 0;
   }
 
   addEventListeners() {
@@ -624,23 +647,31 @@ class App {
     window.addEventListener('resize', this.boundOnResize);
     window.addEventListener('mousewheel', this.boundOnWheel);
     window.addEventListener('wheel', this.boundOnWheel);
-    window.addEventListener('mousedown', this.boundOnTouchDown);
+    this.container.addEventListener('mousedown', this.boundOnTouchDown);
     window.addEventListener('mousemove', this.boundOnTouchMove);
     window.addEventListener('mouseup', this.boundOnTouchUp);
-    window.addEventListener('touchstart', this.boundOnTouchDown);
+    this.container.addEventListener('touchstart', this.boundOnTouchDown, { passive: true });
     window.addEventListener('touchmove', this.boundOnTouchMove);
     window.addEventListener('touchend', this.boundOnTouchUp);
+
+    this.visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) this.resume();
+      else this.pause();
+    });
+    this.visibilityObserver.observe(this.container);
   }
 
   destroy() {
-    window.cancelAnimationFrame(this.raf);
+    this.disposed = true;
+    this.visibilityObserver?.disconnect();
+    this.pause();
     window.removeEventListener('resize', this.boundOnResize);
     window.removeEventListener('mousewheel', this.boundOnWheel);
     window.removeEventListener('wheel', this.boundOnWheel);
-    window.removeEventListener('mousedown', this.boundOnTouchDown);
+    this.container.removeEventListener('mousedown', this.boundOnTouchDown);
     window.removeEventListener('mousemove', this.boundOnTouchMove);
     window.removeEventListener('mouseup', this.boundOnTouchUp);
-    window.removeEventListener('touchstart', this.boundOnTouchDown);
+    this.container.removeEventListener('touchstart', this.boundOnTouchDown);
     window.removeEventListener('touchmove', this.boundOnTouchMove);
     window.removeEventListener('touchend', this.boundOnTouchUp);
     if (this.renderer && this.renderer.gl && this.renderer.gl.canvas.parentNode) {

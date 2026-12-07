@@ -14,7 +14,7 @@ const SoundBars = () => (
         key={i}
         className={cn(
           'w-[3px] rounded-sm bg-[#1DB954]',
-          'animate-[soundbar_0.8s_ease-in-out_infinite]',
+          'origin-bottom animate-[soundbar_0.8s_ease-in-out_infinite] motion-reduce:animate-none',
         )}
         style={{
           animationDelay: `${i * 0.15}s`,

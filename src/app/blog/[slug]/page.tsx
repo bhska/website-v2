@@ -82,9 +82,9 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
   return (
     <Section className="px-2 py-8">
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.2}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.04}
         viewport={{ once: true }}
       >
         <div className="mx-auto flex max-w-md flex-col gap-2">

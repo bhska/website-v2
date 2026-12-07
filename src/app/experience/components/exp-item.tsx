@@ -32,9 +32,9 @@ export default function ExpItem({
     <Section className="grid items-start border-none lg:grid-cols-2">
       <div className={position === 'normal' ? 'lg:order-last' : 'lg:order-first'}>
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -4 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.2}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.04}
           viewport={{ once: true }}
           className={cn('flex h-full flex-col items-start justify-between gap-4 p-6', 'sm:p-8')}
         >
@@ -52,7 +52,7 @@ export default function ExpItem({
         <ViewAnimation
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          delay={0.3}
+          delay={0.06}
           viewport={{ once: true }}
           className="size-full"
         >

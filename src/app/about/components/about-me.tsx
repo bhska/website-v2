@@ -11,9 +11,9 @@ export const AboutMe = () => {
     <Section className="grid items-start divide-y lg:grid-cols-2 lg:divide-x lg:divide-y-0">
       <div>
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -8 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.3}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.06}
           viewport={{ once: true }}
           className={cn('flex h-full flex-col items-start justify-between gap-4 p-6', 'sm:p-8')}
         >
@@ -65,7 +65,7 @@ export const AboutMe = () => {
         <ViewAnimation
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          delay={0.4}
+          delay={0.08}
           viewport={{ once: true }}
           className="size-full"
         >

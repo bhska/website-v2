@@ -19,17 +19,17 @@ export const Header = () => {
 
   return (
     <>
-      <HeaderProvider className="bg-backdrop/30 fixed top-0 right-0 left-0 z-50 container mx-auto flex max-w-5xl items-center justify-between border-x-0 border-b px-4 py-2 backdrop-blur-sm transition-all sm:py-4 md:border-x md:border-b-0">
+      <HeaderProvider className="bg-backdrop/30 fixed top-0 right-0 left-0 z-50 container mx-auto flex max-w-5xl items-center justify-between border-x-0 border-b px-4 py-2 backdrop-blur-sm sm:py-4 md:border-x md:border-b-0">
         <div className="w-32">
           <ViewAnimation
-            initial={{ opacity: 0, translateY: -8 }}
-            whileInView={{ opacity: 1, translateY: 0 }}
+            initial={{ opacity: 0, y: -8 }}
+            whileInView={{ opacity: 1, y: 0 }}
           >
             <Link
               href="/"
               aria-label="Muhammad Bhaska"
               className={cn(
-                'group flex w-max items-center gap-2 px-2 py-1 text-black transition-all duration-100 ease-in-out hover:bg-black hover:text-white',
+                'group flex w-max items-center gap-2 px-2 py-1 text-black transition-colors duration-150 hover:bg-black hover:text-white',
                 active && 'bg-black text-white',
               )}
             >
@@ -47,9 +47,9 @@ export const Header = () => {
           {navigation.map((link, index) => (
             <ViewAnimation
               key={link.href}
-              initial={{ opacity: 0, translateY: -8 }}
-              whileInView={{ opacity: 1, translateY: 0 }}
-              delay={0.4 + index * 0.1}
+              initial={{ opacity: 0, y: -8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              delay={index * 0.05}
             >
               <ActiveLink href={link.href}>{link.label}</ActiveLink>
             </ViewAnimation>
@@ -58,9 +58,9 @@ export const Header = () => {
 
         <div className="hidden w-32 justify-end md:flex">
           <ViewAnimation
-            initial={{ opacity: 0, translateY: -8 }}
-            whileInView={{ opacity: 1, translateY: 0 }}
-            delay={0.8}
+            initial={{ opacity: 0, y: -8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            delay={0.25}
           >
             <Button variant="outline" size="sm" asChild>
               <Link href="/contact" className="font-medium">
@@ -71,9 +71,9 @@ export const Header = () => {
         </div>
         <div className="flex w-32 justify-end md:hidden">
           <ViewAnimation
-            initial={{ opacity: 0, translateY: -8 }}
-            whileInView={{ opacity: 1, translateY: 0 }}
-            delay={0.8}
+            initial={{ opacity: 0, y: -8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            delay={0.25}
           >
             <MobileMenuTrigger />
           </ViewAnimation>

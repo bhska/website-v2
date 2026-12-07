@@ -33,9 +33,9 @@ export default function Home() {
     <>
       <Section>
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -8 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.2}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.04}
           viewport={{ once: true }}
         >
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
@@ -53,7 +53,7 @@ export default function Home() {
 
               <Link
                 href="/about"
-                className="text-muted-foreground mt-2 w-fit cursor-pointer font-mono text-sm transition-all duration-300 ease-in-out hover:scale-101 hover:text-black hover:underline"
+                className="text-muted-foreground mt-2 w-fit cursor-pointer font-mono text-sm transition-colors duration-150 hover:text-black hover:underline"
               >
                 Get to know more!
               </Link>
@@ -88,9 +88,9 @@ export default function Home() {
 
       <div className="relative">
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -8 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.4}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.08}
           viewport={{ once: true }}
         >
           <Section className="relative flex h-[50svh] flex-col items-center gap-4 pt-6">
@@ -100,7 +100,7 @@ export default function Home() {
             </span>
             <Link
               href="/gallery"
-              className="text-muted-foreground z-[100] cursor-pointer font-mono text-sm transition-all duration-300 ease-in-out hover:scale-105 hover:text-black hover:underline"
+              className="text-muted-foreground z-[100] cursor-pointer font-mono text-sm transition-colors duration-150 hover:text-black hover:underline"
             >
               Show More
             </Link>
@@ -120,9 +120,9 @@ export default function Home() {
 
       <Section className="flex flex-col items-center gap-4 py-12">
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -8 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.6}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.12}
           viewport={{ once: true }}
         >
           <div className="flex flex-col items-center gap-4">
@@ -131,7 +131,7 @@ export default function Home() {
             </span>
             <Link
               href="/contact"
-              className="text-muted-foreground cursor-pointer font-mono text-sm transition-all duration-300 ease-in-out hover:scale-105 hover:text-black hover:underline"
+              className="text-muted-foreground cursor-pointer font-mono text-sm transition-colors duration-150 hover:text-black hover:underline"
             >
               Get in Touch
             </Link>

@@ -1,11 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-
-interface Position {
-  x: number;
-  y: number;
-}
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 
 interface SpotlightCardProps extends React.PropsWithChildren {
   className?: string;
@@ -18,32 +14,42 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
   spotlightColor = 'rgba(255, 255, 255, 0.25)',
 }) => {
   const divRef = useRef<HTMLDivElement>(null);
-  const [isFocused, setIsFocused] = useState<boolean>(false);
-  const [position, setPosition] = useState<Position>({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState<number>(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const isFocusedRef = useRef(false);
+  const positionRef = useRef({ x: 0, y: 0 });
+
+  // Write straight to the overlay's style: no React re-render per mouse move.
+  const setSpotlight = (x: number, y: number) => {
+    positionRef.current = { x, y };
+    if (!overlayRef.current) return;
+    overlayRef.current.style.background = `radial-gradient(circle at ${x}px ${y}px, ${spotlightColor}, transparent 80%)`;
+  };
+
+  // The background is owned by the DOM, not React: re-apply it when the color changes.
+  useEffect(() => {
+    setSpotlight(positionRef.current.x, positionRef.current.y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spotlightColor]);
+
+  const setOpacity = (value: number) => {
+    if (!overlayRef.current) return;
+    overlayRef.current.style.opacity = String(value);
+  };
 
   const handleMouseMove: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    if (!divRef.current || isFocused) return;
+    if (!divRef.current || isFocusedRef.current) return;
 
     const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    setSpotlight(e.clientX - rect.left, e.clientY - rect.top);
   };
 
   const handleFocus = () => {
-    setIsFocused(true);
+    isFocusedRef.current = true;
     setOpacity(0.6);
   };
 
   const handleBlur = () => {
-    setIsFocused(false);
-    setOpacity(0);
-  };
-
-  const handleMouseEnter = () => {
-    setOpacity(0.6);
-  };
-
-  const handleMouseLeave = () => {
+    isFocusedRef.current = false;
     setOpacity(0);
   };
 
@@ -53,16 +59,13 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({
       onMouseMove={handleMouseMove}
       onFocus={handleFocus}
       onBlur={handleBlur}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={() => setOpacity(0.6)}
+      onMouseLeave={() => setOpacity(0)}
       className={`relative overflow-hidden p-4 ${className}`}
     >
       <div
-        className="pointer-events-none absolute inset-0 z-[100] opacity-0 transition-opacity duration-500 ease-in-out"
-        style={{
-          opacity,
-          background: `radial-gradient(circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 80%)`,
-        }}
+        ref={overlayRef}
+        className="pointer-events-none absolute inset-0 z-[100] opacity-0 transition-opacity duration-200 ease-out"
       />
       {children}
     </div>

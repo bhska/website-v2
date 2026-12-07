@@ -11,17 +11,17 @@ export const Footer = () => (
   >
     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.4}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.08}
       >
         <Status />
       </ViewAnimation>
 
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.5}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.1}
       >
         <p className="text-muted-foreground text-xs whitespace-nowrap md:text-sm">
           &copy; {new Date().getFullYear()} Bhaska. All rights reserved.

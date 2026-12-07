@@ -20,9 +20,9 @@ const Achievement = () => {
   return (
     <Section className="!border-r-0 !border-b-0">
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.2}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.04}
         viewport={{ once: true }}
       >
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -51,12 +51,12 @@ const Achievement = () => {
                       height={300}
                       alt={item.title}
                       blurDataURL={blurDataUrl}
-                      className="grayscale transition duration-200 ease-in-out group-hover:scale-101 group-hover:rotate-3 group-hover:shadow-md group-hover:grayscale-0"
+                      className="grayscale transition-[transform,filter,box-shadow] duration-200 ease-out group-hover:scale-101 group-hover:rotate-3 group-hover:shadow-md group-hover:grayscale-0"
                     />
                   )}
                 </div>
 
-                <div className="z-10 flex w-full flex-col justify-center p-4 text-center transition duration-200 ease-in-out group-hover:bg-white">
+                <div className="z-10 flex w-full flex-col justify-center p-4 text-center transition-colors duration-200 group-hover:bg-white">
                   <span className="w-full text-center text-sm">{item.title}</span>
                 </div>
               </div>

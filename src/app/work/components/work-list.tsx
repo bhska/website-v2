@@ -45,9 +45,9 @@ const WorkListContent = () => {
 
   return (
     <ViewAnimation
-      initial={{ opacity: 0, translateY: -4 }}
-      whileInView={{ opacity: 1, translateY: 0 }}
-      delay={0.4}
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      delay={0.08}
       viewport={{ once: true }}
     >
       <Section>
@@ -70,7 +70,7 @@ const WorkListContent = () => {
                   </div>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="!duration-500">
+              <AccordionContent>
                 <WorkCard data={work} />
               </AccordionContent>
             </AccordionItem>

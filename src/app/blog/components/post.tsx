@@ -26,7 +26,7 @@ export default function Post({ post, thumbnail }: PostProps) {
           />
         )}
 
-        <div className="relative flex flex-1 flex-col items-center gap-2 p-3 transition-all duration-100 ease-in-out group-hover:bg-neutral-200">
+        <div className="relative flex flex-1 flex-col items-center gap-2 p-3 transition-colors duration-150 group-hover:bg-neutral-200">
           <h2 className="font-mono text-2xl font-medium">{post.metadata.title}</h2>
           <span className="text-xs">
             {post.metadata.publishedAt && formatDate(post.metadata.publishedAt, false)}

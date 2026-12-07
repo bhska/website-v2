@@ -19,7 +19,7 @@ function GalleryContent() {
         <SpotlightCard key={item.text} className="group" spotlightColor="rgba(0, 0, 0, 0.2)">
           <div
             key={item.text}
-            className="relative flex flex-col grayscale transition duration-150 ease-in-out group-hover:scale-101 hover:grayscale-0"
+            className="relative flex flex-col grayscale transition-[transform,filter] duration-150 ease-out group-hover:scale-101 hover:grayscale-0"
           >
             <Image
               src={item.image}
@@ -30,7 +30,7 @@ function GalleryContent() {
               decoding="async"
               className="h-auto w-full"
             />
-            <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition duration-150 ease-in-out group-hover:bg-black/0">
+            <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition-colors duration-150 group-hover:bg-black/0">
               <p className="text-sm text-white italic">{item.text}</p>
             </div>
           </div>
@@ -49,9 +49,9 @@ export default function Gallery() {
       />
 
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -4 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.4}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.08}
         viewport={{ once: true }}
       >
         <Section>
