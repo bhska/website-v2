@@ -1,7 +1,8 @@
-import { MDXRemote, MDXRemoteProps } from 'next-mdx-remote/rsc';
-import Image, { ImageProps } from 'next/image';
-import Link, { LinkProps } from 'next/link';
-import React, { ReactNode } from 'react';
+import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote/rsc';
+import Image, { type ImageProps } from 'next/image';
+import Link, { type LinkProps } from 'next/link';
+import type React from 'react';
+import type { ReactNode } from 'react';
 import { CodeBlock } from './code-block';
 
 type TableProps = {
@@ -12,10 +13,15 @@ type TableProps = {
 };
 
 function Table({ data }: TableProps) {
-  const headers = data.headers.map((header, index) => <th key={index}>{header}</th>);
+  const headers = data.headers.map((header, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: static columns, never reordered
+    <th key={index}>{header}</th>
+  ));
   const rows = data.rows.map((row, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: static rows, never reordered
     <tr key={index}>
       {row.map((cell, cellIndex) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: static cells, never reordered
         <td key={cellIndex}>{cell}</td>
       ))}
     </tr>
@@ -76,11 +82,12 @@ function slugify(str: string): string {
     .trim() // Remove whitespace from both ends of a string
     .replace(/\s+/g, '-') // Replace spaces with -
     .replace(/&/g, '-and-') // Replace & with 'and'
-    .replace(/[^\w\-]+/g, '') // Remove all non-word characters except for -
-    .replace(/\-\-+/g, '-'); // Replace multiple - with single -
+    .replace(/[^\w-]+/g, '') // Remove all non-word characters except for -
+    .replace(/--+/g, '-'); // Replace multiple - with single -
 }
 
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
+  // biome-ignore lint/correctness/noComponentHookFactories: called once per level at module scope, so each component is stable
   const CustomHeading = ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
     const slug = slugify(children as string);
 
@@ -144,8 +151,5 @@ type CustomMDXProps = MDXRemoteProps & {
 };
 
 export function CustomMDX(props: CustomMDXProps) {
-  return (
-    // @ts-ignore: Suppressing type error for MDXRemote usage
-    <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />
-  );
+  return <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />;
 }

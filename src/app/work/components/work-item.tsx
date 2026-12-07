@@ -52,7 +52,9 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const [imageDimensions, setImageDimensions] = useState<Record<string, ImageDimension>>({});
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
-  const plugin = React.useRef(Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true, jump: false }));
+  const plugin = React.useRef(
+    Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true, jump: false }),
+  );
 
   const imageList = images ?? [];
   const isEmpty = imageList.length === 0;
@@ -74,7 +76,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
     if (imageList.length === 0) return false;
     const firstImg = imageList[0];
     const dim = imageDimensions[firstImg];
-    if (dim && dim.loaded) {
+    if (dim?.loaded) {
       return isPortraitRatio(dim.width, dim.height);
     }
     return false;

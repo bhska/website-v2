@@ -17,11 +17,11 @@ import { ViewAnimation } from '@/providers/view-animation';
 const PlayingIndicator = () => (
   <div className="flex h-3 items-end gap-[2px]">
     <span
-      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm motion-reduce:animate-none bg-[#1DB954]"
+      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm bg-[#1DB954] motion-reduce:animate-none"
       style={{ height: '100%' }}
     />
     <span
-      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm motion-reduce:animate-none bg-[#1DB954]"
+      className="w-[3px] origin-bottom animate-[soundbar_1s_ease-in-out_infinite] rounded-sm bg-[#1DB954] motion-reduce:animate-none"
       style={{ animationDelay: '0.2s', height: '100%' }}
     />
   </div>
@@ -303,6 +303,7 @@ export const SpotifySection = () => {
             <ScrollRow title="Recently Played">
               {recentTracks.map((t, idx) => (
                 <TrackCard
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the same track can repeat in history
                   key={`${t.id}-${idx}`}
                   title={t.title}
                   artist={t.artist}

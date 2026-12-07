@@ -1,7 +1,4 @@
 'use client';
-
-import { Section } from '@/components/common/section';
-import { ViewAnimation } from '@/providers/view-animation';
 import HeroSection from '@/components/common/hero-section';
 import Achievement from '@/app/about/components/achievement';
 import Awards from '@/app/about/components/awards';

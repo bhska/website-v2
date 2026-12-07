@@ -12,7 +12,7 @@
  * 8. Refresh token akan ditampilkan, copy ke .env
  */
 
-import { createInterface } from 'readline';
+import { createInterface } from 'node:readline';
 
 // Load environment variables
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;

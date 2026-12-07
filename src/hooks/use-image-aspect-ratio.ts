@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, RefObject } from 'react';
+import { useState, useEffect, type RefObject } from 'react';
 
 /**
  * Custom hook untuk mendapatkan aspect ratio dari sebuah gambar.

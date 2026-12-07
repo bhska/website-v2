@@ -1,4 +1,4 @@
-import { ExpItemProps } from '@/app/experience/components/exp-item';
+import type { ExpItemProps } from '@/app/experience/components/exp-item';
 
 export const experiences: ExpItemProps[] = [
   {
