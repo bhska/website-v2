@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect } from 'react';
+
+const OPENOBSERVE_RUM = {
+  clientToken: 'rum9AU0PTzvywyJUkcy',
+  applicationId: 'website-v2',
+  site: 'logs.bhsk.dev',
+  organizationIdentifier: 'default',
+  service: 'website-v2',
+  env: 'production',
+  version: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? '0.1.0',
+  insecureHTTP: false,
+  apiVersion: 'v1',
+} as const;
+
+// OpenObserve only accepts RUM from these origins (ZO_CORS_ALLOWED_ORIGINS),
+// so skip localhost and preview deployments instead of sending rejected requests.
+const ALLOWED_HOSTNAMES = new Set(['bhsk.dev', 'www.bhsk.dev']);
+
+let isInitialized = false;
+
+export const OpenObserveRum = () => {
+  useEffect(() => {
+    if (isInitialized || !ALLOWED_HOSTNAMES.has(window.location.hostname)) return;
+    isInitialized = true;
+
+    const init = async () => {
+      const [{ openobserveRum }, { openobserveLogs }] = await Promise.all([
+        import('@openobserve/browser-rum'),
+        import('@openobserve/browser-logs'),
+      ]);
+
+      openobserveRum.init({
+        ...OPENOBSERVE_RUM,
+        trackResources: true,
+        trackLongTasks: true,
+        trackUserInteractions: true,
+        sessionSampleRate: 100,
+        sessionReplaySampleRate: 100,
+        defaultPrivacyLevel: 'mask-user-input',
+      });
+
+      openobserveLogs.init({
+        ...OPENOBSERVE_RUM,
+        forwardErrorsToLogs: true,
+      });
+
+      openobserveRum.startSessionReplayRecording();
+    };
+
+    init().catch(() => {
+      isInitialized = false;
+    });
+  }, []);
+
+  return null;
+};
