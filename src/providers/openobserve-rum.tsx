@@ -53,7 +53,6 @@ export const OpenObserveRum = () => {
 
     init().catch((error) => {
       console.error('OpenObserve RUM failed to start:', error);
-      isInitialized = false;
     });
   }, []);
 
