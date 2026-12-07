@@ -7,6 +7,7 @@ import { baseURL, home, person } from '@/resources';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import InteractivityProvider from '@/providers/interactivity';
+import { OpenObserveRum } from '@/providers/openobserve-rum';
 
 import '@/assets/styles/globals.css';
 
@@ -82,6 +83,7 @@ export default function RootLayout({
           <Toaster />
           <Analytics />
           <SpeedInsights />
+          <OpenObserveRum />
         </InteractivityProvider>
       </body>
     </html>
