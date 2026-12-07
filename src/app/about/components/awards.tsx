@@ -8,8 +8,8 @@ const Awards = () => {
   return (
     <Section>
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
         <div className="w-full">
@@ -24,10 +24,10 @@ const Awards = () => {
             {awards.map((award, index) => (
               <ViewAnimation
                 key={`${award.title}-${award.year}`}
-                initial={{ opacity: 0, translateY: 12 }}
-                whileInView={{ opacity: 1, translateY: 0 }}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                delay={index * 0.1}
+                delay={Math.min(index, 5) * 0.05}
               >
                 <div className={`group transition-colors hover:bg-neutral-50 ${index !== awards.length - 1 ? 'border-b' : ''}`}>
                   <div className="flex w-full flex-col justify-between px-6 py-5 md:flex-row md:items-center md:px-8">

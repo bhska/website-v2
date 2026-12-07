@@ -24,8 +24,8 @@ export function HighlightedWorks({
     <Section className={cn('px-6 py-12 md:px-8', className)}>
       <div className="flex flex-col gap-8">
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -8 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="flex items-end justify-between px-1"
         >
@@ -49,10 +49,10 @@ export function HighlightedWorks({
           {highlightedWorks.map((work, index) => (
             <ViewAnimation
               key={work.title}
-              initial={{ opacity: 0, translateY: 12 }}
-              whileInView={{ opacity: 1, translateY: 0 }}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              delay={index * 0.1 + 0.2}
+              delay={Math.min(index, 5) * 0.05}
               className="group flex cursor-pointer flex-col gap-3"
             >
               <Link
@@ -66,7 +66,7 @@ export function HighlightedWorks({
                         src={work.images[0]}
                         alt={work.title}
                         fill
-                        className="object-cover object-top grayscale transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                        className="object-cover object-top grayscale transition-[transform,filter,opacity] duration-300 ease-out group-hover:scale-103 group-hover:grayscale-0"
                         style={{ opacity: loading ? 0 : 1 }}
                         sizes="(max-width: 768px) 100vw, 33vw"
                         onLoad={() => setLoading(false)}

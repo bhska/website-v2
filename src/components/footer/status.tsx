@@ -117,7 +117,7 @@ export const Status = async () => {
       <Button variant="outline">
         <span className="relative flex h-2 w-2">
           <span
-            className={`absolute inline-flex size-full animate-ping rounded-full opacity-75 ${statusColor}`}
+            className={`absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:animate-none ${statusColor}`}
           />
           <span className={`relative inline-flex h-2 w-2 rounded-full ${statusColor}`} />
         </span>

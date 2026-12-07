@@ -13,6 +13,7 @@ import {
   type CarouselApi,
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
+import { useReducedMotion } from 'motion/react';
 
 interface WorkCardProps {
   data: {
@@ -50,7 +51,8 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState<Record<string, ImageDimension>>({});
   const isMobile = useIsMobile();
-  const plugin = React.useRef(Autoplay({ delay: 3000, stopOnInteraction: false, jump: false }));
+  const reduceMotion = useReducedMotion();
+  const plugin = React.useRef(Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true, jump: false }));
 
   const imageList = images ?? [];
   const isEmpty = imageList.length === 0;
@@ -111,7 +113,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
       ) : (
         <Carousel
           className="w-full"
-          plugins={[plugin.current]}
+          plugins={reduceMotion ? [] : [plugin.current]}
           opts={{
             align: 'start',
             loop: true,

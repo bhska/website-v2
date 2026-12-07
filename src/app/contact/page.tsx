@@ -17,9 +17,9 @@ export default function Contact() {
 
       <Section>
         <ViewAnimation
-          initial={{ opacity: 0, translateY: -4 }}
-          whileInView={{ opacity: 1, translateY: 0 }}
-          delay={0.4}
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.08}
           viewport={{ once: true }}
           className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2"
         >
@@ -30,14 +30,14 @@ export default function Contact() {
                   <Link
                     target="_blank"
                     href={item.link}
-                    className="group hover:bg-dashed flex items-center justify-between border border-neutral-200/50 p-6 transition duration-150 ease-in-out"
+                    className="group hover:bg-dashed flex items-center justify-between border border-neutral-200/50 p-6 transition-colors duration-150"
                     key={item.name}
                   >
-                    <div className="w-fit p-1 px-2 transition duration-150 ease-linear group-hover:bg-white">
+                    <div className="w-fit p-1 px-2 transition-colors duration-150 group-hover:bg-white">
                       {item.name}
                     </div>
 
-                    <ArrowUpRight className="text-muted-foreground hidden transition duration-150 ease-in-out group-hover:flex" />
+                    <ArrowUpRight className="text-muted-foreground -translate-x-1 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-x-0 group-hover:opacity-100" />
                   </Link>
                 ),
             )}

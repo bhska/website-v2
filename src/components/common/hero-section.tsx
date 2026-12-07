@@ -10,9 +10,9 @@ const HeroSection = ({ title, description }: HeroSectionProps) => {
   return (
     <Section>
       <ViewAnimation
-        initial={{ opacity: 0, translateY: -8 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        delay={0.1}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        delay={0.02}
         viewport={{ once: true }}
       >
         <div className="bg-dashed flex aspect-auto flex-col justify-center p-10 md:aspect-[16/3]">

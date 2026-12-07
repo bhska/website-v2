@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useRef, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 interface ClickSparkProps {
   sparkColor?: string;
@@ -32,42 +32,35 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   children,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sparksRef = useRef<Spark[]>([]); // Stores spark data
-  const startTimeRef = useRef<number | null>(null); // Tracks initial timestamp for animation
+  const sparksRef = useRef<Spark[]>([]);
+  const frameRef = useRef<number | null>(null);
 
+  // Canvas covers the viewport only (fixed), sized for the device pixel ratio.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    let resizeTimeout: NodeJS.Timeout;
+    let resizeTimeout: ReturnType<typeof setTimeout>;
 
     const resizeCanvas = () => {
-      const { width, height } = parent.getBoundingClientRect();
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+      canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const handleResize = () => {
       clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(resizeCanvas, 100); // Debounce by 100ms
+      resizeTimeout = setTimeout(resizeCanvas, 100);
     };
 
-    // Observe size changes
-    const ro = new ResizeObserver(handleResize);
-    ro.observe(parent);
-
-    // Initial sizing
     resizeCanvas();
+    window.addEventListener('resize', handleResize);
 
-    // Cleanup
     return () => {
-      ro.disconnect();
+      window.removeEventListener('resize', handleResize);
       clearTimeout(resizeTimeout);
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
   }, []);
 
@@ -87,81 +80,68 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
     [easing],
   );
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationId: number;
-
-    const draw = (timestamp: number) => {
-      if (!startTimeRef.current) {
-        startTimeRef.current = timestamp; // store initial time
+  const draw = useCallback(
+    (timestamp: number) => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) {
+        frameRef.current = null;
+        return;
       }
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
 
-      sparksRef.current = sparksRef.current.filter((spark: Spark) => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      sparksRef.current = sparksRef.current.filter((spark) => {
         const elapsed = timestamp - spark.startTime;
-        if (elapsed >= duration) {
-          // Spark finished its animation
-          return false;
-        }
+        if (elapsed >= duration) return false;
 
-        const progress = elapsed / duration;
-        const eased = easeFunc(progress);
-
+        const eased = easeFunc(elapsed / duration);
         const distance = eased * sparkRadius * extraScale;
         const lineLength = sparkSize * (1 - eased);
 
-        // Points for the spark line
-        const x1 = spark.x + distance * Math.cos(spark.angle);
-        const y1 = spark.y + distance * Math.sin(spark.angle);
-        const x2 = spark.x + (distance + lineLength) * Math.cos(spark.angle);
-        const y2 = spark.y + (distance + lineLength) * Math.sin(spark.angle);
-
-        // Draw the spark line
         ctx.strokeStyle = sparkColor;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
+        ctx.moveTo(
+          spark.x + distance * Math.cos(spark.angle),
+          spark.y + distance * Math.sin(spark.angle),
+        );
+        ctx.lineTo(
+          spark.x + (distance + lineLength) * Math.cos(spark.angle),
+          spark.y + (distance + lineLength) * Math.sin(spark.angle),
+        );
         ctx.stroke();
 
         return true;
       });
 
-      animationId = requestAnimationFrame(draw);
-    };
-
-    animationId = requestAnimationFrame(draw);
-
-    return () => {
-      cancelAnimationFrame(animationId);
-    };
-  }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration, easeFunc, extraScale]);
+      // Stop the loop once every spark has finished: no idle frames.
+      frameRef.current = sparksRef.current.length > 0 ? requestAnimationFrame(draw) : null;
+    },
+    [duration, easeFunc, extraScale, sparkColor, sparkRadius, sparkSize],
+  );
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>): void => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const now = performance.now();
     const newSparks: Spark[] = Array.from({ length: sparkCount }, (_, i) => ({
-      x,
-      y,
+      x: e.clientX,
+      y: e.clientY,
       angle: (2 * Math.PI * i) / sparkCount,
       startTime: now,
     }));
 
     sparksRef.current.push(...newSparks);
+    if (frameRef.current === null) frameRef.current = requestAnimationFrame(draw);
   };
 
   return (
     <div className="relative h-full min-h-screen w-full" onClick={handleClick}>
-      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none fixed inset-0 z-[9999] h-full w-full"
+      />
       {children}
     </div>
   );
