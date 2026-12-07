@@ -7,7 +7,7 @@ import { baseURL } from '@/resources';
 const OPENOBSERVE_RUM = {
   clientToken: 'rum9AU0PTzvywyJUkcy',
   applicationId: 'website-v2',
-  site: 'logs.bhsk.dev',
+  site: 'logs.taiba.vc',
   organizationIdentifier: 'default',
   service: 'website-v2',
   env: 'production',
