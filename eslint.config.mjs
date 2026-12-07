@@ -10,7 +10,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'],
+    ignores: ['.next/**', '.vercel/**', 'out/**', 'build/**', 'node_modules/**', 'next-env.d.ts'],
   },
 ];
 
