@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import type { NextRequest } from 'next/server';
 
 export const runtime = 'edge';
 
@@ -15,8 +16,32 @@ const figtreeMedium = fetch(
   ),
 ).then((res) => res.arrayBuffer());
 
-export async function GET() {
+const MAX_TITLE_LENGTH = 100;
+
+const DEFAULT_TITLE = 'Azra Muhammad Bhaskarogra';
+const DEFAULT_SUBTITLE = 'Software Engineer & Creative Developer';
+
+const readTitle = (request: NextRequest) => {
+  const title = request.nextUrl.searchParams.get('title')?.replace(/\s+/g, ' ').trim();
+  if (!title) return null;
+
+  return title.length > MAX_TITLE_LENGTH
+    ? `${title.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`
+    : title;
+};
+
+// Shrink long titles so they stay within the card.
+const titleFontSize = (title: string) => {
+  if (title.length <= 30) return 64;
+  if (title.length <= 60) return 52;
+  return 42;
+};
+
+export async function GET(request: NextRequest) {
   const [fontRegular, fontMedium] = await Promise.all([figtreeRegular, figtreeMedium]);
+  const customTitle = readTitle(request);
+  const title = customTitle ?? DEFAULT_TITLE;
+  const subtitle = customTitle ? DEFAULT_TITLE : DEFAULT_SUBTITLE;
 
   // Grid cross positions for the minimalist design
   const crossPositions = [
@@ -120,7 +145,7 @@ export async function GET() {
                 key: 'name',
                 props: {
                   style: {
-                    fontSize: 64,
+                    fontSize: titleFontSize(title),
                     fontWeight: 500,
                     color: '#1c1917',
                     margin: 0,
@@ -128,7 +153,7 @@ export async function GET() {
                     lineHeight: 1.2,
                     letterSpacing: '-0.02em',
                   },
-                  children: 'Azra Muhammad Bhaskarogra',
+                  children: title,
                 },
               },
               {
@@ -142,7 +167,7 @@ export async function GET() {
                     textAlign: 'center',
                     fontWeight: 400,
                   },
-                  children: 'Software Engineer & Creative Developer',
+                  children: subtitle,
                 },
               },
               {

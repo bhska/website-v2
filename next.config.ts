@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  redirects: async () => [
+    // /stack was a copy of /uses
+    { source: '/stack', destination: '/uses', permanent: true },
+  ],
   headers: async () => [
     {
       source: '/:all*(svg|jpg|jpeg|png|webp|avif|gif|ico)',

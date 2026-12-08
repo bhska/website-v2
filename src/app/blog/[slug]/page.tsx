@@ -1,20 +1,22 @@
 import { notFound } from 'next/navigation';
 import { getPosts } from '@/lib/utils';
+import {
+  absoluteUrl,
+  ogImagePath,
+  PERSON_ID,
+  SITE_TITLE_SUFFIX,
+  truncateDescription,
+} from '@/lib/seo';
+import { JsonLd } from '@/components/common/json-ld';
 import { formatDate } from '@/lib/date';
 import { Button } from '@/components/ui/button';
-import { person, baseURL } from '@/resources';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CustomMDX } from '@/components/common/mdx';
 import ScrollToHash from '@/components/common/scroll-to-hash';
 import { Section } from '@/components/common/section';
 import { ArrowLeft } from 'lucide-react';
 import { ViewAnimation } from '@/providers/view-animation';
-
-interface BlogProps {
-  params: {
-    slug: string;
-  };
-}
 
 export async function generateStaticParams() {
   const posts = getPosts(['src', 'app', 'blog', 'posts']);
@@ -24,38 +26,40 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+const LOCALES = { en: 'en_US', id: 'id_ID' } as const;
+
+const getPostImage = (post: { metadata: { image?: string; title: string } }) =>
+  post.metadata.image || ogImagePath(post.metadata.title);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === slug);
 
   if (!post) {
-    return null;
+    return {};
   }
 
-  const {
-    title,
-    publishedAt: publishedTime,
-    summary: description,
-    images,
-    image,
-    team,
-  } = post.metadata;
-  const ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${title}`;
+  const { title, publishedAt: publishedTime, summary, lang } = post.metadata;
+  const description = truncateDescription(summary);
+  const path = `/blog/${post.slug}`;
+  const ogImage = getPostImage(post);
 
   return {
     title,
     description,
+    alternates: { canonical: path },
     openGraph: {
-      title,
+      title: `${title} · ${SITE_TITLE_SUFFIX}`,
       description,
       type: 'article',
       publishedTime,
-      url: `https://${baseURL}/blog/${post.slug}`,
-      images: [
-        {
-          url: ogImage,
-        },
-      ],
+      url: path,
+      locale: LOCALES[lang],
+      images: [{ url: ogImage, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -74,11 +78,6 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
     notFound();
   }
 
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
-
   return (
     <Section className="px-2 py-8">
       <ViewAnimation
@@ -87,28 +86,23 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
         delay={0.04}
         viewport={{ once: true }}
       >
-        <div className="mx-auto flex max-w-md flex-col gap-2">
-          <script
-            type="application/ld+json"
-            suppressHydrationWarning
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from our own data via JSON.stringify
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': 'BlogPosting',
-                headline: post.metadata.title,
-                datePublished: post.metadata.publishedAt,
-                dateModified: post.metadata.publishedAt,
-                description: post.metadata.summary,
-                image: post.metadata.image
-                  ? `https://${baseURL}${post.metadata.image}`
-                  : `https://${baseURL}/og?title=${post.metadata.title}`,
-                url: `https://${baseURL}/blog/${post.slug}`,
-                author: {
-                  '@type': 'Person',
-                  name: person.name,
-                },
-              }),
+        <article lang={post.metadata.lang} className="mx-auto flex max-w-md flex-col gap-2">
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              headline: post.metadata.title,
+              datePublished: post.metadata.publishedAt,
+              dateModified: post.metadata.publishedAt,
+              description: post.metadata.summary,
+              inLanguage: post.metadata.lang,
+              image: absoluteUrl(getPostImage(post)),
+              url: absoluteUrl(`/blog/${post.slug}`),
+              mainEntityOfPage: {
+                '@type': 'WebPage',
+                '@id': absoluteUrl(`/blog/${post.slug}`),
+              },
+              author: { '@id': PERSON_ID },
             }}
           />
 
@@ -127,7 +121,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
             <CustomMDX source={post.content} />
           </div>
           <ScrollToHash />
-        </div>
+        </article>
       </ViewAnimation>
     </Section>
   );

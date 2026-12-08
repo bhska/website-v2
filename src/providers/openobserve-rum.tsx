@@ -18,7 +18,9 @@ const OPENOBSERVE_RUM = {
 
 // OpenObserve only accepts RUM from these origins (ZO_CORS_ALLOWED_ORIGINS),
 // so skip localhost and preview deployments instead of sending rejected requests.
-const ALLOWED_HOSTNAMES = new Set([baseURL, `www.${baseURL}`]);
+// baseURL is the canonical www host, so derive the apex from it: exactly bhsk.dev and www.bhsk.dev.
+const APEX_HOSTNAME = baseURL.replace(/^www\./, '');
+const ALLOWED_HOSTNAMES = new Set([APEX_HOSTNAME, `www.${APEX_HOSTNAME}`]);
 
 let isInitialized = false;
 
