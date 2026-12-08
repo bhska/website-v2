@@ -1,6 +1,6 @@
 # bhsk.dev
 
-The personal portfolio and blog of Azra Muhammad Bhaskarogra. A single owner edits all content in an embedded CMS.
+The personal portfolio and blog of Azra Muhammad Bhaskarogra. A single owner edits all content. Content is file-backed today; an embedded CMS is being introduced (see `docs/adr/0001`).
 
 ## Content
 

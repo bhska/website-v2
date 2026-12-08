@@ -1,3 +1,7 @@
+---
+status: accepted (planned for migration phase 2)
+---
+
 # Payload CMS embedded in the Next.js app, data in Neon Postgres
 
 Content moves out of the codebase into Payload 3, running inside the same Next.js app and Vercel deployment (admin at `/admin`), with data in a Neon Postgres database from the Vercel Marketplace. We chose it over Sanity (content lives on a vendor's servers) and Keystatic (git-based, every save needs a 1–2 minute redeploy) because the owner wanted content to be dynamic, published instantly, and owned by them, in one deployment.

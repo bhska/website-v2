@@ -1,16 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
-// Keep in sync with `images.remotePatterns` in next.config.ts.
-const ALLOWED_HOSTS = new Set(['bucket.bhsk.dev', 'pub-04a7d9d106494ffdb1f0a353e63a9891.r2.dev']);
-// Parents of single-level wildcard subdomains, like `*.scdn.co` in remotePatterns.
-const ALLOWED_WILDCARD_PARENTS = new Set(['scdn.co', 'spotifycdn.com']);
-
-const isAllowedHost = (hostname: string) => {
-  if (ALLOWED_HOSTS.has(hostname)) return true;
-
-  const [subdomain, ...parent] = hostname.split('.');
-  return Boolean(subdomain) && ALLOWED_WILDCARD_PARENTS.has(parent.join('.'));
-};
+import { isRemoteImageHost } from '@/lib/image-hosts';
 
 const parseAllowedUrl = (value: string): URL | null => {
   let url: URL;
@@ -25,7 +14,7 @@ const parseAllowedUrl = (value: string): URL | null => {
     url.port === '' &&
     !url.username &&
     !url.password &&
-    isAllowedHost(url.hostname);
+    isRemoteImageHost(url.hostname);
 
   return isAllowed ? url : null;
 };

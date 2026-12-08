@@ -24,6 +24,11 @@ const figtree = Figtree({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteURL),
+  // Only the Googlebot preview limits. A plain `index, follow` robots tag would
+  // duplicate the noindex tag Next.js adds on the 404 page.
+  robots: {
+    googleBot: { 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
   title: {
     default: person.name,
     template: `%s · ${SITE_TITLE_SUFFIX}`,

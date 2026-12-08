@@ -146,6 +146,7 @@ export async function GET(request: NextRequest) {
                 props: {
                   style: {
                     fontSize: titleFontSize(title),
+                    width: 1000,
                     fontWeight: 500,
                     color: '#1c1917',
                     margin: 0,

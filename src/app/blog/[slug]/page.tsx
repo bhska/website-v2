@@ -47,14 +47,16 @@ export async function generateMetadata({
   const description = truncateDescription(summary);
   const path = `/blog/${post.slug}`;
   const ogImage = getPostImage(post);
+  const socialTitle = `${title} · ${SITE_TITLE_SUFFIX}`;
 
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: {
-      title: `${title} · ${SITE_TITLE_SUFFIX}`,
+      title: socialTitle,
       description,
+      siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
       type: 'article',
       publishedTime,
       url: path,
@@ -63,7 +65,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: socialTitle,
       description,
       images: [ogImage],
     },

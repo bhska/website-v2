@@ -68,8 +68,9 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
       >
         <Section
           className={cn(
-            'flex flex-col items-center gap-4 pt-6',
-            reducedMotion ? 'pb-6' : 'relative h-[50svh]',
+            // Layout comes from the media query in CSS, so the server HTML already
+            // has the right height and nothing shifts once JS reads the preference.
+            'relative flex h-[50svh] flex-col items-center gap-4 pt-6 motion-reduce:h-auto motion-reduce:pb-6',
           )}
         >
           <span className="prose text-muted-foreground px-4 text-center text-sm">
@@ -83,34 +84,34 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
             Show More
           </Link>
 
-          {reducedMotion ? (
-            <ul className="grid w-full grid-cols-2 gap-2 px-4 sm:grid-cols-3 md:grid-cols-5">
-              {items.map((item) => (
-                <li key={item.text} className="relative aspect-[4/3] overflow-hidden">
-                  <Image
-                    src={item.image}
-                    alt={item.text}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 20vw"
-                    className="object-cover"
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div ref={containerRef} className="absolute bottom-0 left-0 z-10 h-5/6 w-full md:h-5/6">
-              {inView && (
-                <Gallery
-                  items={items}
-                  bend={2}
-                  textColor="#333"
-                  borderRadius={0.05}
-                  className="h-full w-full"
+          <ul className="hidden w-full grid-cols-2 gap-2 px-4 motion-reduce:grid sm:grid-cols-3 md:grid-cols-5">
+            {items.map((item) => (
+              <li key={item.text} className="relative aspect-[4/3] overflow-hidden">
+                <Image
+                  src={item.image}
+                  alt={item.text}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 20vw"
+                  className="object-cover"
                 />
-              )}
-            </div>
-          )}
+              </li>
+            ))}
+          </ul>
+          <div
+            ref={containerRef}
+            className="absolute bottom-0 left-0 z-10 h-5/6 w-full motion-reduce:hidden md:h-5/6"
+          >
+            {inView && (
+              <Gallery
+                items={items}
+                bend={2}
+                textColor="#333"
+                borderRadius={0.05}
+                className="h-full w-full"
+              />
+            )}
+          </div>
         </Section>
       </ViewAnimation>
     </div>
