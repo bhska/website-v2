@@ -22,8 +22,12 @@ export const listGalleryItems = cache(() => source.listGalleryItems());
 export const listPosts = cache(() => source.listPosts());
 export const getPost = cache((slug: string) => source.getPost(slug));
 
-const listWorksCached = cache((highlighted: boolean | undefined) =>
-  source.listWorks({ highlighted }),
-);
-export const listWorks = (options: { highlighted?: boolean } = {}) =>
-  listWorksCached(options.highlighted);
+// One cached read of the whole collection; the highlighted subset is filtered from it,
+// so a page that shows both lists reads works once.
+const listAllWorks = cache(() => source.listWorks());
+export const listWorks = async ({ highlighted }: { highlighted?: boolean } = {}) => {
+  const works = await listAllWorks();
+  return highlighted === undefined
+    ? works
+    : works.filter((work) => work.highlighted === highlighted);
+};

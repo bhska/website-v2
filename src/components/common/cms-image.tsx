@@ -10,13 +10,13 @@ type CmsImageProps = Omit<ImageProps, 'src' | 'alt' | 'width' | 'height'> & {
 };
 
 // `next/image` for content images. Takes src and alt from the media record, and its
-// dimensions unless the caller passes its own.
+// dimensions unless the caller passes its own. `fill` images get no dimensions, as next/image requires.
 export const CmsImage = ({ media, alt, width, height, ...props }: CmsImageProps) => (
   <Image
     src={media.src}
     alt={alt ?? media.alt}
-    width={width ?? media.width}
-    height={height ?? media.height}
+    width={props.fill ? undefined : (width ?? media.width)}
+    height={props.fill ? undefined : (height ?? media.height)}
     {...props}
   />
 );

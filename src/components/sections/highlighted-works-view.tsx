@@ -3,10 +3,35 @@
 import Link from 'next/link';
 import { CmsImage } from '@/components/common/cms-image';
 import { Section } from '@/components/common/section';
-import type { Work } from '@/lib/content/types';
+import type { MediaRef, Work } from '@/lib/content/types';
 import { ViewAnimation } from '@/providers/view-animation';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+
+// Each cover tracks its own load, so one slow or failed image doesn't hold the others.
+function WorkCover({ media, title }: { media: MediaRef; title: string }) {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <div className="relative h-full w-full">
+      <CmsImage
+        media={media}
+        alt={title}
+        fill
+        className="object-cover object-top grayscale transition-[transform,filter,opacity] duration-300 ease-out group-hover:scale-103 group-hover:grayscale-0"
+        style={{ opacity: loading ? 0 : 1 }}
+        sizes="(max-width: 768px) 100vw, 33vw"
+        onLoad={() => setLoading(false)}
+        onError={() => setLoading(false)}
+      />
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-neutral-200">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-300 border-t-neutral-600" />
+        </div>
+      )}
+    </div>
+  );
+}
 
 type HighlightedWorksViewProps = {
   works: Work[];
@@ -19,8 +44,6 @@ export function HighlightedWorksView({
   className,
   showLink = true,
 }: HighlightedWorksViewProps) {
-  const [loading, setLoading] = useState(true);
-
   return (
     <Section className={cn('px-6 py-12 md:px-8', className)}>
       <div className="flex flex-col gap-8">
@@ -49,7 +72,7 @@ export function HighlightedWorksView({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {highlightedWorks.map((work, index) => (
             <ViewAnimation
-              key={work.title}
+              key={work.slug}
               initial={{ opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -62,22 +85,7 @@ export function HighlightedWorksView({
               >
                 <div className="bg-muted relative aspect-video overflow-hidden border">
                   {work.images[0] ? (
-                    <div className="relative h-full w-full">
-                      <CmsImage
-                        media={work.images[0]}
-                        alt={work.title}
-                        fill
-                        className="object-cover object-top grayscale transition-[transform,filter,opacity] duration-300 ease-out group-hover:scale-103 group-hover:grayscale-0"
-                        style={{ opacity: loading ? 0 : 1 }}
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        onLoad={() => setLoading(false)}
-                      />
-                      {loading && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-neutral-200">
-                          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-300 border-t-neutral-600" />
-                        </div>
-                      )}
-                    </div>
+                    <WorkCover media={work.images[0]} title={work.title} />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
                       <p className="text-sm text-neutral-500">

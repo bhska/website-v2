@@ -31,7 +31,14 @@
           "options": {
             "patterns": [
               {
-                "group": ["@/configs/*", "@/lib/content/local", "@/lib/content/local-data/**"],
+                "group": [
+                  "@/configs/*",
+                  "@/lib/content/local",
+                  "@/lib/content/local-data/**",
+                  "**/lib/content/local",
+                  "**/lib/content/local-data/**",
+                  "**/configs/*"
+                ],
                 "message": "Content is read only through '@/lib/content' (docs/adr/0003). Only src/lib/content/** may import the local adapter and its data."
               }
             ]
