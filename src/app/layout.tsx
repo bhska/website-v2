@@ -1,56 +1,77 @@
 import type React from 'react';
+import type { Metadata } from 'next';
+import { Figtree } from 'next/font/google';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
+import { JsonLd } from '@/components/common/json-ld';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
-import { baseURL, home, person } from '@/resources';
+import { contact, home, person, siteURL } from '@/resources';
+import { absoluteUrl, PERSON_ID, SITE_TITLE_SUFFIX } from '@/lib/seo';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
-import InteractivityProvider from '@/providers/interactivity';
 import { OpenObserveRum } from '@/providers/openobserve-rum';
 
 import '@/assets/styles/globals.css';
 
-export async function generateMetadata() {
-  return {
-    metadataBase: new URL(`https://${baseURL}`),
+// Same family and weight range (300-900) as the previous Google Fonts <link>.
+// Mono and serif tokens also resolve to Figtree, see config.css.
+const figtree = Figtree({
+  subsets: ['latin'],
+  variable: '--font-figtree',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteURL),
+  // Only the Googlebot preview limits. A plain `index, follow` robots tag would
+  // duplicate the noindex tag Next.js adds on the 404 page.
+  robots: {
+    googleBot: { 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  title: {
+    default: person.name,
+    template: `%s · ${SITE_TITLE_SUFFIX}`,
+  },
+  description: home.description,
+  openGraph: {
     title: home.title,
     description: home.description,
-    openGraph: {
-      title: `${person.firstName}'s Portfolio`,
-      description: `Portfolio website showcasing ${person.firstName}'s work.`,
-      url: `https://${baseURL}`,
-      siteName: `${person.firstName}'s Portfolio`,
-      locale: 'en_US',
-      type: 'website',
-      images: [
-        {
-          url: '/api/og',
-          width: 1200,
-          height: 630,
-          alt: `${person.firstName}'s Portfolio`,
-        },
-      ],
+    siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/api/og', width: 1200, height: 630, alt: person.name }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: home.title,
+    description: home.description,
+    images: ['/api/og'],
+  },
+};
+
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': PERSON_ID,
+      name: person.name,
+      url: siteURL,
+      jobTitle: person.role,
+      image: absoluteUrl(person.avatar),
+      sameAs: contact.map((item) => item.link).filter((link) => link.startsWith('https://')),
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${person.firstName}'s Portfolio`,
-      description: `Portfolio website showcasing ${person.firstName}'s work.`,
-      images: ['/api/og'],
+    {
+      '@type': 'WebSite',
+      '@id': `${siteURL}/#website`,
+      url: siteURL,
+      name: person.name,
+      inLanguage: 'en',
+      publisher: { '@id': PERSON_ID },
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
-  };
-}
+  ],
+};
 
 export default function RootLayout({
   children,
@@ -62,29 +83,20 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb#"
-      itemType="http://schema.org/WebPage"
+      className={figtree.variable}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Google+Sans+Mono:wght@400..700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="bg-backdrop flex min-h-dvh flex-col overflow-x-hidden font-sans antialiased">
-        <InteractivityProvider>
-          <Header />
-          <div className="bg-backdrop/90 fixed top-0 right-0 left-0 z-40 mx-auto h-[53px] border-b sm:h-[73px]" />
-          <div className="h-[53px] sm:h-[73px]" />
-          <main className="flex-1 divide-y sm:border-b">{children}</main>
-          <Footer />
-          <Toaster />
-          <Analytics />
-          <SpeedInsights />
-          <OpenObserveRum />
-        </InteractivityProvider>
+        <JsonLd data={siteJsonLd} />
+        <Header />
+        <div className="bg-backdrop/90 fixed top-0 right-0 left-0 z-40 mx-auto h-[53px] border-b sm:h-[73px]" />
+        <div className="h-[53px] sm:h-[73px]" />
+        <main className="flex-1 divide-y sm:border-b">{children}</main>
+        <Footer />
+        <Toaster />
+        <Analytics />
+        <SpeedInsights />
+        <OpenObserveRum />
       </body>
     </html>
   );

@@ -1,0 +1,67 @@
+import type { Metadata } from 'next';
+import { siteURL } from '@/resources';
+
+export const SITE_TITLE_SUFFIX = 'Bhaska';
+
+// JSON-LD node id of the site owner, referenced by posts as their author.
+export const PERSON_ID = `${siteURL}/#person`;
+
+export const absoluteUrl = (path = '/') => new URL(path, siteURL).toString();
+
+const MAX_DESCRIPTION_LENGTH = 160;
+
+// Meta descriptions over ~160 characters get cut off in search results.
+export const truncateDescription = (text: string) => {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= MAX_DESCRIPTION_LENGTH) return clean;
+
+  const cut = clean.slice(0, MAX_DESCRIPTION_LENGTH - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[.,;:\s]+$/, '')}…`;
+};
+
+// Relative path, resolved against `metadataBase` by Next.
+export const ogImagePath = (title?: string) =>
+  title ? `/api/og?title=${encodeURIComponent(title)}` : '/api/og';
+
+type PageMetadataInput = {
+  title: string;
+  description: string;
+  path: string;
+  // Replaces the root title template. Used by the home page.
+  absoluteTitle?: boolean;
+};
+
+/**
+ * Per-page metadata: title, description, canonical, Open Graph and Twitter card.
+ * Pages that set `openGraph` replace the layout's, so every field is repeated here.
+ */
+export const pageMetadata = ({
+  title,
+  description,
+  path,
+  absoluteTitle = false,
+}: PageMetadataInput): Metadata => {
+  const fullTitle = absoluteTitle ? title : `${title} · ${SITE_TITLE_SUFFIX}`;
+  const image = ogImagePath(absoluteTitle ? undefined : title);
+
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: fullTitle,
+      description,
+      url: path,
+      type: 'website',
+      siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
+      locale: 'en_US',
+      images: [{ url: image, width: 1200, height: 630, alt: fullTitle }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      images: [image],
+    },
+  };
+};

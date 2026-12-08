@@ -68,6 +68,8 @@ export const Status = async () => {
       headers: {
         Authorization: `Bearer ${env.BETTERSTACK_API_KEY}`,
       },
+      // Footer is in the root layout: revalidate instead of freezing the build-time result.
+      next: { revalidate: 300 },
     });
 
     if (!response.ok) {

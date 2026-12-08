@@ -1,11 +1,17 @@
-'use client';
-
 import HeroSection from '@/components/common/hero-section';
 import { Section } from '@/components/common/section';
 import { ViewAnimation } from '@/providers/view-animation';
 import { contact } from '@/resources';
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Contact',
+  description:
+    'Get in touch with Azra Muhammad Bhaskarogra for collaborations, inquiries or a friendly chat. Find him on LinkedIn, GitHub, X, Instagram or by email.',
+  path: '/contact',
+});
 
 export default function Contact() {
   return (

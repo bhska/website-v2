@@ -1,0 +1,57 @@
+# bhsk.dev
+
+The personal portfolio and blog of Azra Muhammad Bhaskarogra. A single owner edits all content. Content is file-backed today; an embedded CMS is being introduced (see `docs/adr/0001`).
+
+## Content
+
+**Post**:
+A dated article on the blog, written in one language and marked with that language.
+_Avoid_: Article, blog entry
+
+**Work**:
+A project the owner delivered for a client or for themselves, shown in the work list and on its own page.
+_Avoid_: Project, portfolio item
+
+**Highlighted Work**:
+A Work flagged to appear on the home page.
+_Avoid_: Featured project
+
+**Experience**:
+A role the owner held at an organisation over a start and optional end date.
+_Avoid_: Job, position, career entry
+
+**Award**:
+A recognition granted to the owner by an organisation in a given year.
+_Avoid_: Prize, achievement
+
+**Certificate**:
+A completed course or exam credential, optionally verifiable by a credential URL or ID.
+_Avoid_: Achievement, credential (as the noun for the whole item)
+
+**Gallery Item**:
+A photo with a short label and an optional long caption. The short label is what the home page 3D gallery shows.
+_Avoid_: Photo, picture
+
+**Uses Item**:
+A tool, piece of software or gear the owner uses, listed on the uses page.
+_Avoid_: Stack item
+
+**Page Copy**:
+The editable hero title, description and SEO fields of a fixed page such as home, about or work.
+_Avoid_: Page content, static text
+
+**Site Settings**:
+The single record holding the owner's identity, social profiles, contact links, navigation and site-wide SEO defaults.
+_Avoid_: Config, globals
+
+## Publishing
+
+**Draft**:
+An unpublished version of an entry, visible only to the owner and in preview.
+
+**Scheduled Publish**:
+A Draft set to become published at a future date. On the current hosting plan it is applied at most once a day.
+
+**Slug**:
+The stable URL segment of a Post or Work. Changing it leaves a redirect from the old URL.
+_Avoid_: Permalink, handle

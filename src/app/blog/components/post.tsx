@@ -11,7 +11,10 @@ interface PostProps {
 }
 
 export default function Post({ post, thumbnail }: PostProps) {
-  const tags = post.metadata.tag.split(',').map((tag: string) => tag.trim());
+  const tags = (post.metadata.tag ?? '')
+    .split(',')
+    .map((tag: string) => tag.trim())
+    .filter(Boolean);
 
   return (
     <Link key={post.slug} href={`/blog/${post.slug}`} className="group flex w-full p-1">

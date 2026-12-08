@@ -41,23 +41,20 @@ type Metadata = {
   tag?: string;
   team: Team[];
   link?: string;
+  lang: PostLanguage;
 };
 
-import { notFound } from 'next/navigation';
+export type PostLanguage = 'en' | 'id';
 
 function getMDXFiles(dir: string) {
   if (!fs.existsSync(dir)) {
-    notFound();
+    return [];
   }
 
   return fs.readdirSync(dir).filter((file) => path.extname(file) === '.mdx');
 }
 
 function readMDXFile(filePath: string) {
-  if (!fs.existsSync(filePath)) {
-    notFound();
-  }
-
   const rawContent = fs.readFileSync(filePath, 'utf-8');
   const { data, content } = matter(rawContent);
 
@@ -67,9 +64,10 @@ function readMDXFile(filePath: string) {
     summary: data.summary || '',
     image: data.image || '',
     images: data.images || [],
-    tag: data.tag || [],
+    tag: data.tag || '',
     team: data.team || [],
     link: data.link || '',
+    lang: data.lang === 'id' ? 'id' : 'en',
   };
 
   return { metadata, content };

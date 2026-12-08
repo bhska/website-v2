@@ -1,44 +1,16 @@
-'use client';
-
-import dynamic from 'next/dynamic';
 import HeroSection from '@/components/common/hero-section';
 import { Section } from '@/components/common/section';
 import { galleryItems } from '@/configs/gallery';
+import { pageMetadata } from '@/lib/seo';
 import { ViewAnimation } from '@/providers/view-animation';
-import Image from 'next/image';
+import { GalleryView } from './gallery-view';
 
-const SpotlightCard = dynamic(() => import('@/components/animations/spotlight-card'), {
-  ssr: false,
-  loading: () => <div className="h-48 w-full animate-pulse bg-neutral-200" />,
+export const metadata = pageMetadata({
+  title: 'Gallery',
+  description:
+    "Photos from Azra Muhammad Bhaskarogra's journey in software, robotics competitions, community events and teamwork, from KRTI to GDG DevFest.",
+  path: '/gallery',
 });
-
-function GalleryContent() {
-  return (
-    <div className="columns-1 gap-0 p-4 md:columns-2">
-      {galleryItems.map((item) => (
-        <SpotlightCard key={item.text} className="group" spotlightColor="rgba(0, 0, 0, 0.2)">
-          <div
-            key={item.text}
-            className="relative flex flex-col grayscale transition-[transform,filter] duration-150 ease-out group-hover:scale-101 hover:grayscale-0"
-          >
-            <Image
-              src={item.image}
-              alt={item.text}
-              width={600}
-              height={200}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full"
-            />
-            <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition-colors duration-150 group-hover:bg-black/0">
-              <p className="text-sm text-white italic">{item.text}</p>
-            </div>
-          </div>
-        </SpotlightCard>
-      ))}
-    </div>
-  );
-}
 
 export default function Gallery() {
   return (
@@ -55,7 +27,7 @@ export default function Gallery() {
         viewport={{ once: true }}
       >
         <Section>
-          <GalleryContent />
+          <GalleryView items={galleryItems} />
         </Section>
       </ViewAnimation>
     </>

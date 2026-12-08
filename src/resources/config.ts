@@ -1,13 +1,15 @@
-const baseURL = 'bhsk.dev';
+// Canonical production host. The apex (bhsk.dev) 308-redirects here.
+const baseURL = 'www.bhsk.dev';
+const siteURL = `https://${baseURL}`;
 
 const routes: RoutesConfig = {
   '/': true,
   '/about': true,
   '/work': true,
+  '/experience': true,
+  '/gallery': true,
   '/blog': true,
   '/contact': true,
-  // '/stack': true,
-  '/experience': true,
 };
 
 export interface RoutesConfig {
@@ -15,10 +17,10 @@ export interface RoutesConfig {
   '/': boolean;
   '/about': boolean;
   '/work': boolean;
+  '/experience': boolean;
+  '/gallery': boolean;
   '/blog': boolean;
   '/contact': boolean;
-  '/experience': boolean;
-  // '/stack': boolean;
 }
 
-export { routes, baseURL };
+export { routes, baseURL, siteURL };

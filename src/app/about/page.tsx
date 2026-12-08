@@ -1,7 +1,14 @@
-'use client';
 import HeroSection from '@/components/common/hero-section';
 import Achievement from '@/app/about/components/achievement';
 import Awards from '@/app/about/components/awards';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'About',
+  description:
+    'Meet Azra Muhammad Bhaskarogra, a software engineer from Indonesia: his awards, achievements and journey through software, robotics and design.',
+  path: '/about',
+});
 
 export default function About() {
   return (

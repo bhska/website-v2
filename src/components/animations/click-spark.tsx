@@ -11,7 +11,6 @@ interface ClickSparkProps {
   duration?: number;
   easing?: 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
   extraScale?: number;
-  children?: React.ReactNode;
 }
 
 interface Spark {
@@ -29,7 +28,6 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   duration = 400,
   easing = 'ease-out',
   extraScale = 1.0,
-  children,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparksRef = useRef<Spark[]>([]);
@@ -127,31 +125,30 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
     drawRef.current = draw;
   }, [draw]);
 
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>): void => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Listens on the document so the whole page sparks, header and footer included.
+  // The click is never intercepted, it still reaches the real target.
+  useEffect(() => {
+    const handleClick = (e: MouseEvent): void => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const now = performance.now();
-    const newSparks: Spark[] = Array.from({ length: sparkCount }, (_, i) => ({
-      x: e.clientX,
-      y: e.clientY,
-      angle: (2 * Math.PI * i) / sparkCount,
-      startTime: now,
-    }));
+      const now = performance.now();
+      const newSparks: Spark[] = Array.from({ length: sparkCount }, (_, i) => ({
+        x: e.clientX,
+        y: e.clientY,
+        angle: (2 * Math.PI * i) / sparkCount,
+        startTime: now,
+      }));
 
-    sparksRef.current.push(...newSparks);
-    if (frameRef.current === null) frameRef.current = requestAnimationFrame(tick);
-  };
+      sparksRef.current.push(...newSparks);
+      if (frameRef.current === null) frameRef.current = requestAnimationFrame(tick);
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, [sparkCount, tick]);
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: decorative pointer effect, the click passes through to the real target
-    // biome-ignore lint/a11y/useKeyWithClickEvents: decorative pointer effect, nothing to trigger from the keyboard
-    <div className="relative h-full min-h-screen w-full" onClick={handleClick}>
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none fixed inset-0 z-[9999] h-full w-full"
-      />
-      {children}
-    </div>
+    <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[9999] h-full w-full" />
   );
 };
 
