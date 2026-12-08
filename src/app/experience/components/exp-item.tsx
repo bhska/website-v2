@@ -4,18 +4,18 @@ import { Section } from '@/components/common/section';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ViewAnimation } from '@/providers/view-animation';
-import Image, { type StaticImageData } from 'next/image';
+import { CmsImage } from '@/components/common/cms-image';
+import type { MediaRef } from '@/lib/content/types';
 
 export interface ExpItemProps {
   status: string[];
   period: string;
   position?: 'normal' | 'reverse';
   title: string;
-  description: string | React.ReactNode;
-  image: string | StaticImageData;
+  description: React.ReactNode;
+  image: MediaRef;
   link?: string;
   role: string;
-  items?: React.ReactNode[];
 }
 
 export default function ExpItem({
@@ -58,13 +58,7 @@ export default function ExpItem({
         >
           <div className="sticky top-24 flex flex-col gap-4 pb-8 md:flex-row md:items-center">
             <div className="relative flex aspect-square size-24 items-center justify-center">
-              <Image
-                src={image}
-                width="300"
-                height="300"
-                alt={`${title} logo`}
-                className="size-max"
-              />
+              <CmsImage media={image} width="300" height="300" className="size-max" />
             </div>
 
             <div className="flex flex-col gap-2">

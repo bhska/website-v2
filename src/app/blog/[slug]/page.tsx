@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { getPosts } from '@/lib/utils';
+import { getPost, listPosts } from '@/lib/content';
+import type { PostSummary } from '@/lib/content/types';
 import {
   absoluteUrl,
   ogImagePath,
@@ -13,13 +14,14 @@ import { Button } from '@/components/ui/button';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CustomMDX } from '@/components/common/mdx';
+import { RichText } from '@/components/common/rich-text';
 import ScrollToHash from '@/components/common/scroll-to-hash';
 import { Section } from '@/components/common/section';
 import { ArrowLeft } from 'lucide-react';
 import { ViewAnimation } from '@/providers/view-animation';
 
 export async function generateStaticParams() {
-  const posts = getPosts(['src', 'app', 'blog', 'posts']);
+  const posts = await listPosts();
 
   return posts.map((post) => ({
     slug: post.slug,
@@ -28,8 +30,7 @@ export async function generateStaticParams() {
 
 const LOCALES = { en: 'en_US', id: 'id_ID' } as const;
 
-const getPostImage = (post: { metadata: { image?: string; title: string } }) =>
-  post.metadata.image || ogImagePath(post.metadata.title);
+const getPostImage = (post: PostSummary) => post.image?.src || ogImagePath(post.title);
 
 export async function generateMetadata({
   params,
@@ -37,13 +38,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === slug);
+  const post = await getPost(slug);
 
   if (!post) {
     return {};
   }
 
-  const { title, publishedAt: publishedTime, summary, lang } = post.metadata;
+  const { title, publishedAt: publishedTime, summary, language } = post;
   const description = truncateDescription(summary);
   const path = `/blog/${post.slug}`;
   const ogImage = getPostImage(post);
@@ -60,7 +61,7 @@ export async function generateMetadata({
       type: 'article',
       publishedTime,
       url: path,
-      locale: LOCALES[lang],
+      locale: LOCALES[language],
       images: [{ url: ogImage, alt: title }],
     },
     twitter: {
@@ -74,7 +75,7 @@ export async function generateMetadata({
 
 export default async function Blog({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getPosts(['src', 'app', 'blog', 'posts']).find((post) => post.slug === slug);
+  const post = await getPost(slug);
 
   if (!post) {
     notFound();
@@ -88,16 +89,16 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
         delay={0.04}
         viewport={{ once: true }}
       >
-        <article lang={post.metadata.lang} className="mx-auto flex max-w-md flex-col gap-2">
+        <article lang={post.language} className="mx-auto flex max-w-md flex-col gap-2">
           <JsonLd
             data={{
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
-              headline: post.metadata.title,
-              datePublished: post.metadata.publishedAt,
-              dateModified: post.metadata.publishedAt,
-              description: post.metadata.summary,
-              inLanguage: post.metadata.lang,
+              headline: post.title,
+              datePublished: post.publishedAt,
+              dateModified: post.publishedAt,
+              description: post.summary,
+              inLanguage: post.language,
               image: absoluteUrl(getPostImage(post)),
               url: absoluteUrl(`/blog/${post.slug}`),
               mainEntityOfPage: {
@@ -115,12 +116,16 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
             </Button>
           </Link>
           <div className="flex flex-col gap-3 py-3">
-            <h1 className="font-mono text-2xl font-medium sm:text-4xl">{post.metadata.title}</h1>
-            <span>{post.metadata.publishedAt && formatDate(post.metadata.publishedAt)}</span>
+            <h1 className="font-mono text-2xl font-medium sm:text-4xl">{post.title}</h1>
+            <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
           </div>
 
           <div className="flex flex-col gap-2">
-            <CustomMDX source={post.content} />
+            {post.body.format === 'mdx' ? (
+              <CustomMDX source={post.body.source} />
+            ) : (
+              <RichText document={post.body.document} />
+            )}
           </div>
           <ScrollToHash />
         </article>

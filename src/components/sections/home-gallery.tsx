@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CmsImage } from '@/components/common/cms-image';
 import { Section } from '@/components/common/section';
+import type { GalleryItem } from '@/lib/content/types';
 import { ViewAnimation } from '@/providers/view-animation';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +19,7 @@ const Gallery = dynamic(() => import('@/components/animations/gallery'), {
 });
 
 type HomeGalleryProps = {
-  items: { image: string; text: string }[];
+  items: GalleryItem[];
 };
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -29,6 +30,11 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
   // first client render match.
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [inView, setInView] = useState(false);
+  // The WebGL gallery takes plain `{ image, text }` pairs.
+  const galleryItems = useMemo(
+    () => items.map((item) => ({ image: item.image.src, text: item.label })),
+    [items],
+  );
 
   useEffect(() => {
     const query = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -86,10 +92,9 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
 
           <ul className="hidden w-full grid-cols-2 gap-2 px-4 motion-reduce:grid sm:grid-cols-3 md:grid-cols-5">
             {items.map((item) => (
-              <li key={item.text} className="relative aspect-[4/3] overflow-hidden">
-                <Image
-                  src={item.image}
-                  alt={item.text}
+              <li key={item.slug} className="relative aspect-[4/3] overflow-hidden">
+                <CmsImage
+                  media={item.image}
                   fill
                   loading="lazy"
                   sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 20vw"
@@ -104,7 +109,7 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
           >
             {inView && (
               <Gallery
-                items={items}
+                items={galleryItems}
                 bend={2}
                 textColor="#333"
                 borderRadius={0.05}

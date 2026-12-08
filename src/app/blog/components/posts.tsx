@@ -1,4 +1,5 @@
-import { cn, getPosts } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { listPosts } from '@/lib/content';
 import Post from './post';
 import { Cross, Section } from '@/components/common/section';
 
@@ -8,12 +9,8 @@ interface PostsProps {
   thumbnail?: boolean;
 }
 
-export function Posts({ range, columns = '1', thumbnail = false }: PostsProps) {
-  const allBlogs = getPosts(['src', 'app', 'blog', 'posts']);
-
-  const sortedBlogs = allBlogs.sort((a, b) => {
-    return new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime();
-  });
+export async function Posts({ range, columns = '1', thumbnail = false }: PostsProps) {
+  const sortedBlogs = await listPosts();
 
   const displayedBlogs = range
     ? sortedBlogs.slice(range[0] - 1, range.length === 2 ? range[1] : sortedBlogs.length)

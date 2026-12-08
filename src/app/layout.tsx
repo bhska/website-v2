@@ -6,7 +6,9 @@ import { Header } from '@/components/header';
 import { JsonLd } from '@/components/common/json-ld';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
-import { contact, home, person, siteURL } from '@/resources';
+import { getSiteSettings } from '@/lib/content';
+import type { SiteSettings } from '@/lib/content/types';
+import { siteURL } from '@/resources';
 import { absoluteUrl, PERSON_ID, SITE_TITLE_SUFFIX } from '@/lib/seo';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -22,35 +24,39 @@ const figtree = Figtree({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteURL),
-  // Only the Googlebot preview limits. A plain `index, follow` robots tag would
-  // duplicate the noindex tag Next.js adds on the 404 page.
-  robots: {
-    googleBot: { 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
-  },
-  title: {
-    default: person.name,
-    template: `%s · ${SITE_TITLE_SUFFIX}`,
-  },
-  description: home.description,
-  openGraph: {
-    title: home.title,
-    description: home.description,
-    siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
-    locale: 'en_US',
-    type: 'website',
-    images: [{ url: '/api/og', width: 1200, height: 630, alt: person.name }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: home.title,
-    description: home.description,
-    images: ['/api/og'],
-  },
+export const generateMetadata = async (): Promise<Metadata> => {
+  const { person, seo } = await getSiteSettings();
+
+  return {
+    metadataBase: new URL(siteURL),
+    // Only the Googlebot preview limits. A plain `index, follow` robots tag would
+    // duplicate the noindex tag Next.js adds on the 404 page.
+    robots: {
+      googleBot: { 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
+    },
+    title: {
+      default: person.name,
+      template: `%s · ${SITE_TITLE_SUFFIX}`,
+    },
+    description: seo.description,
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
+      locale: 'en_US',
+      type: 'website',
+      images: [{ url: '/api/og', width: 1200, height: 630, alt: person.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: seo.title,
+      description: seo.description,
+      images: ['/api/og'],
+    },
+  };
 };
 
-const siteJsonLd = {
+const buildSiteJsonLd = ({ person, contactLinks }: SiteSettings) => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -59,8 +65,8 @@ const siteJsonLd = {
       name: person.name,
       url: siteURL,
       jobTitle: person.role,
-      image: absoluteUrl(person.avatar),
-      sameAs: contact.map((item) => item.link).filter((link) => link.startsWith('https://')),
+      image: absoluteUrl(person.avatar.src),
+      sameAs: contactLinks.map((item) => item.url).filter((url) => url.startsWith('https://')),
     },
     {
       '@type': 'WebSite',
@@ -71,13 +77,15 @@ const siteJsonLd = {
       publisher: { '@id': PERSON_ID },
     },
   ],
-};
+});
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+
   return (
     <html
       lang="en"
@@ -87,8 +95,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="bg-backdrop flex min-h-dvh flex-col overflow-x-hidden font-sans antialiased">
-        <JsonLd data={siteJsonLd} />
-        <Header />
+        <JsonLd data={buildSiteJsonLd(settings)} />
+        <Header navigation={settings.navigation} />
         <div className="bg-backdrop/90 fixed top-0 right-0 left-0 z-40 mx-auto h-[53px] border-b sm:h-[73px]" />
         <div className="h-[53px] sm:h-[73px]" />
         <main className="flex-1 divide-y sm:border-b">{children}</main>

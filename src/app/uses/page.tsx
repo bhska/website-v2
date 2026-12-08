@@ -1,23 +1,16 @@
 import type { Metadata } from 'next';
 import HeroSection from '@/components/common/hero-section';
-import { pageMetadata } from '@/lib/seo';
+import { getPageCopy } from '@/lib/content';
+import { pageMetadataFor } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  ...pageMetadata({
-    title: 'Uses',
-    description:
-      'The tools, software and gear Azra Muhammad Bhaskarogra uses every day to design, build and ship software, from editors and frameworks to hardware.',
-    path: '/uses',
-  }),
+export const generateMetadata = async (): Promise<Metadata> => ({
+  ...(await pageMetadataFor('uses', '/uses')),
   // Hero-only stub until it lists real items.
   robots: { index: false },
-};
+});
 
-export default function Uses() {
-  return (
-    <HeroSection
-      title="Uses"
-      description="The tools, software and gear I rely on to design, build and ship software, from editors and frameworks to the hardware on my desk."
-    />
-  );
+export default async function Uses() {
+  const copy = await getPageCopy('uses');
+
+  return <HeroSection title={copy.heroTitle} description={copy.heroDescription} />;
 }

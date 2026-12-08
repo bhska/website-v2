@@ -1,25 +1,19 @@
 import HeroSection from '@/components/common/hero-section';
 import { Section } from '@/components/common/section';
 import { ViewAnimation } from '@/providers/view-animation';
-import { contact } from '@/resources';
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { pageMetadata } from '@/lib/seo';
+import { getPageCopy, getSiteSettings } from '@/lib/content';
+import { pageMetadataFor } from '@/lib/seo';
 
-export const metadata = pageMetadata({
-  title: 'Contact',
-  description:
-    'Get in touch with Azra Muhammad Bhaskarogra for collaborations, inquiries or a friendly chat. Find him on LinkedIn, GitHub, X, Instagram or by email.',
-  path: '/contact',
-});
+export const generateMetadata = () => pageMetadataFor('contact', '/contact');
 
-export default function Contact() {
+export default async function Contact() {
+  const [copy, { contactLinks }] = await Promise.all([getPageCopy('contact'), getSiteSettings()]);
+
   return (
     <>
-      <HeroSection
-        title="Contact"
-        description="A digital conduit facilitating seamless discourse, collaboration overtures, and exchanges of inventive ideations—bridging connections beyond mere keystrokes."
-      />
+      <HeroSection title={copy.heroTitle} description={copy.heroDescription} />
 
       <Section>
         <ViewAnimation
@@ -29,13 +23,13 @@ export default function Contact() {
           viewport={{ once: true }}
           className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2"
         >
-          {contact.length > 0 &&
-            contact.map(
+          {contactLinks.length > 0 &&
+            contactLinks.map(
               (item) =>
-                item.link && (
+                item.url && (
                   <Link
                     target="_blank"
-                    href={item.link}
+                    href={item.url}
                     className="group hover:bg-dashed flex items-center justify-between border border-neutral-200/50 p-6 transition-colors duration-150"
                     key={item.name}
                   >

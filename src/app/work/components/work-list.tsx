@@ -2,7 +2,7 @@
 
 import { Section } from '@/components/common/section';
 import WorkCard from './work-item';
-import { works } from '@/configs/work';
+import type { Work } from '@/lib/content/types';
 import {
   Accordion,
   AccordionContent,
@@ -14,7 +14,11 @@ import { ViewAnimation } from '@/providers/view-animation';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
 
-const WorkListContent = () => {
+type WorkListProps = {
+  works: Work[];
+};
+
+const WorkListContent = ({ works }: WorkListProps) => {
   const searchParams = useSearchParams();
   const projectTitle = searchParams.get('project');
   const [value, setValue] = useState<string | undefined>(undefined);
@@ -41,7 +45,7 @@ const WorkListContent = () => {
         }, 100);
       }
     }
-  }, [projectTitle]);
+  }, [projectTitle, works]);
 
   return (
     <ViewAnimation
@@ -81,7 +85,7 @@ const WorkListContent = () => {
   );
 };
 
-const WorkList = () => {
+const WorkList = ({ works }: WorkListProps) => {
   return (
     <Suspense
       fallback={
@@ -101,7 +105,7 @@ const WorkList = () => {
         </Section>
       }
     >
-      <WorkListContent />
+      <WorkListContent works={works} />
     </Suspense>
   );
 };

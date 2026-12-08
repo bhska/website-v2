@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { getPageCopy } from '@/lib/content';
+import type { PageKey } from '@/lib/content/types';
 import { siteURL } from '@/resources';
 
 export const SITE_TITLE_SUFFIX = 'Bhaska';
@@ -64,4 +66,19 @@ export const pageMetadata = ({
       images: [image],
     },
   };
+};
+
+/** `pageMetadata` with the title and description taken from the page's Page Copy. */
+export const pageMetadataFor = async (
+  page: PageKey,
+  path: string,
+  options: { absoluteTitle?: boolean } = {},
+): Promise<Metadata> => {
+  const copy = await getPageCopy(page);
+  return pageMetadata({
+    title: copy.seoTitle,
+    description: copy.seoDescription,
+    path,
+    ...options,
+  });
 };
