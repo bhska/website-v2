@@ -1,34 +1,30 @@
 import HeroSection from '@/components/common/hero-section';
 import { JsonLd } from '@/components/common/json-ld';
-import { blog, siteURL } from '@/resources';
+import { siteURL } from '@/resources';
+import { getPageCopy } from '@/lib/content';
 import { Posts } from './components/posts';
 import { Section } from '@/components/common/section';
-import { absoluteUrl, ogImagePath, PERSON_ID, pageMetadata } from '@/lib/seo';
+import { absoluteUrl, ogImagePath, PERSON_ID, pageMetadataFor } from '@/lib/seo';
 import { ViewAnimation } from '@/providers/view-animation';
 
-export const metadata = pageMetadata({
-  title: blog.title,
-  description: blog.description,
-  path: '/blog',
-});
+export const generateMetadata = () => pageMetadataFor('blog', '/blog');
 
-export default function Blog() {
+export default async function Blog() {
+  const copy = await getPageCopy('blog');
+
   return (
     <>
-      <HeroSection
-        title="Blog"
-        description="The entirety of my musings and annotations throughout this existence abundant with melodrama."
-      />
+      <HeroSection title={copy.heroTitle} description={copy.heroDescription} />
 
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@type': 'Blog',
           '@id': `${siteURL}/blog#blog`,
-          headline: blog.title,
-          description: blog.description,
+          headline: copy.seoTitle,
+          description: copy.seoDescription,
           url: absoluteUrl('/blog'),
-          image: absoluteUrl(ogImagePath(blog.title)),
+          image: absoluteUrl(ogImagePath(copy.seoTitle)),
           author: { '@id': PERSON_ID },
         }}
       />

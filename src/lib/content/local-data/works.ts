@@ -1,3 +1,4 @@
+// Raw content for the local adapter. Only `../local.ts` may import this.
 export const works = [
   // 2025
   {

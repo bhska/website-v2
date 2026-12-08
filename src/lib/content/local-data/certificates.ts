@@ -1,4 +1,5 @@
-export const achievement = [
+// Raw content for the local adapter. Only `../local.ts` may import this.
+export const certificates = [
   {
     year: 2024,
     title: 'Alibaba Cloud Professional Cloud Computing Certification',

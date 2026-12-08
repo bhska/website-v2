@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { navigation } from '@/configs/navigation';
+import type { NavigationLink } from '@/lib/content/types';
 import { HeaderProvider } from '@/providers/header';
 import Link from 'next/link';
 import { ViewAnimation } from '../../providers/view-animation';
@@ -13,7 +13,11 @@ import { usePathname } from 'next/navigation';
 import { Cross } from '../common/section';
 import Logo from '@/assets/svgs/logo';
 
-export const Header = () => {
+type HeaderProps = {
+  navigation: NavigationLink[];
+};
+
+export const Header = ({ navigation }: HeaderProps) => {
   const pathname = usePathname();
   const active = pathname === '/';
 
@@ -85,7 +89,7 @@ export const Header = () => {
           <Cross />
         </div>
       </HeaderProvider>
-      <MobileMenu />
+      <MobileMenu navigation={navigation} />
     </>
   );
 };

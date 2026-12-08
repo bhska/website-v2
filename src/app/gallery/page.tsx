@@ -1,24 +1,18 @@
 import HeroSection from '@/components/common/hero-section';
 import { Section } from '@/components/common/section';
-import { galleryItems } from '@/configs/gallery';
-import { pageMetadata } from '@/lib/seo';
+import { getPageCopy, listGalleryItems } from '@/lib/content';
+import { pageMetadataFor } from '@/lib/seo';
 import { ViewAnimation } from '@/providers/view-animation';
 import { GalleryView } from './gallery-view';
 
-export const metadata = pageMetadata({
-  title: 'Gallery',
-  description:
-    "Photos from Azra Muhammad Bhaskarogra's journey in software, robotics competitions, community events and teamwork, from KRTI to GDG DevFest.",
-  path: '/gallery',
-});
+export const generateMetadata = () => pageMetadataFor('gallery', '/gallery');
 
-export default function Gallery() {
+export default async function Gallery() {
+  const [copy, items] = await Promise.all([getPageCopy('gallery'), listGalleryItems()]);
+
   return (
     <>
-      <HeroSection
-        title="Gallery"
-        description="A curated visual anthology capturing fragments and chronicles of my technological odyssey—showcasing endeavors in software craftsmanship, robotic ingenuity, collaborative ventures, and digital explorations."
-      />
+      <HeroSection title={copy.heroTitle} description={copy.heroDescription} />
 
       <ViewAnimation
         initial={{ opacity: 0, y: 8 }}
@@ -27,7 +21,7 @@ export default function Gallery() {
         viewport={{ once: true }}
       >
         <Section>
-          <GalleryView items={galleryItems} />
+          <GalleryView items={items} />
         </Section>
       </ViewAnimation>
     </>

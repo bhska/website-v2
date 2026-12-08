@@ -5,12 +5,16 @@ import { atom, useAtom } from 'jotai';
 import Link from 'next/link';
 import { ActiveLink } from '../common/active-link';
 
-import { navigation } from '@/configs/navigation';
+import type { NavigationLink } from '@/lib/content/types';
 import { Button } from '../ui/button';
 
 export const mobileMenuOpen = atom(false);
 
-export const MobileMenu = () => {
+type MobileMenuProps = {
+  navigation: NavigationLink[];
+};
+
+export const MobileMenu = ({ navigation }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useAtom(mobileMenuOpen);
 
   return (

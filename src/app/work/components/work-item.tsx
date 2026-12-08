@@ -2,7 +2,8 @@
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
+import { CmsImage } from '@/components/common/cms-image';
+import type { Work } from '@/lib/content/types';
 import React, { useEffect, useState } from 'react';
 import {
   Carousel,
@@ -16,16 +17,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { useReducedMotion } from 'motion/react';
 
 interface WorkCardProps {
-  data: {
-    title: string;
-    description: string;
-    images?: string[];
-    techStack: string[];
-    client: string;
-    category: string;
-    year: string;
-    url?: string;
-  };
+  data: Pick<Work, 'images' | 'techStack' | 'url'>;
 }
 
 interface ImageDimension {
@@ -44,9 +36,7 @@ const isPortraitRatio = (width: number, height: number): boolean => {
   return ratio >= PORTRAIT_MIN_RATIO && ratio < PORTRAIT_MAX_RATIO;
 };
 
-const WorkCard: React.FC<WorkCardProps> = ({
-  data: { title, description, images, techStack, client, category, year, url },
-}) => {
+const WorkCard: React.FC<WorkCardProps> = ({ data: { images, techStack, url } }) => {
   const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState<Record<string, ImageDimension>>({});
@@ -56,7 +46,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
     Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true, jump: false }),
   );
 
-  const imageList = images ?? [];
+  const imageList = images;
   const isEmpty = imageList.length === 0;
   const isSingleImage = imageList.length === 1;
 
@@ -75,7 +65,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const getIsPortrait = (): boolean => {
     if (imageList.length === 0) return false;
     const firstImg = imageList[0];
-    const dim = imageDimensions[firstImg];
+    const dim = firstImg ? imageDimensions[firstImg.src] : undefined;
     if (dim?.loaded) {
       return isPortraitRatio(dim.width, dim.height);
     }
@@ -129,23 +119,22 @@ const WorkCard: React.FC<WorkCardProps> = ({
             )}
           >
             <CarouselContent className="-ml-4">
-              {imageList.map((src) => {
+              {imageList.map((image) => {
                 return (
                   <CarouselItem
-                    key={src}
+                    key={image.src}
                     className={cn('pl-4', showTwoImages ? 'basis-1/2' : 'basis-full')}
                   >
                     <div
                       className="relative overflow-hidden rounded-lg"
                       style={{ height: `${containerHeight}px` }}
                     >
-                      <Image
-                        alt={`${title} - ${src.split('/').pop()}`}
-                        src={src}
+                      <CmsImage
+                        media={image}
                         fill
                         className="object-contain"
                         sizes={showTwoImages ? '50vw' : '100vw'}
-                        onLoad={(e) => handleImageLoad(src, e)}
+                        onLoad={(e) => handleImageLoad(image.src, e)}
                       />
                     </div>
                   </CarouselItem>
@@ -161,9 +150,9 @@ const WorkCard: React.FC<WorkCardProps> = ({
             )}
 
             <div className="mt-3 flex justify-center gap-2">
-              {imageList.map((src, index) => (
+              {imageList.map((image, index) => (
                 <div
-                  key={src}
+                  key={image.src}
                   className={cn(
                     'h-1.5 w-1.5 rounded-full transition-[width,background-color] duration-200',
                     index === activeIndex ? 'w-3 bg-neutral-700' : 'bg-neutral-400',

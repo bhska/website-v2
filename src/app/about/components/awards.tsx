@@ -1,10 +1,10 @@
-'use client';
-
 import { Section } from '@/components/common/section';
-import { awards } from '@/configs/awards';
+import { listAwards } from '@/lib/content';
 import { ViewAnimation } from '@/providers/view-animation';
 
-const Awards = () => {
+const Awards = async () => {
+  const awards = await listAwards();
+
   return (
     <Section>
       <ViewAnimation
@@ -23,7 +23,7 @@ const Awards = () => {
           <div className="w-full">
             {awards.map((award, index) => (
               <ViewAnimation
-                key={`${award.title}-${award.year}`}
+                key={award.slug}
                 initial={{ opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}

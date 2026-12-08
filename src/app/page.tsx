@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { HighlightedWorks } from '@/components/sections/highlighted-works';
 import { HomeGallery } from '@/components/sections/home-gallery';
@@ -6,21 +5,22 @@ import { SpotifySection } from '@/components/sections/spotify-section';
 import { Section } from '@/components/common/section';
 import ClickSpark from '@/components/animations/click-spark';
 import { ViewAnimation } from '@/providers/view-animation';
-import { galleryItems } from '@/configs/gallery';
-import { home } from '@/resources';
-import { pageMetadata } from '@/lib/seo';
+import { CmsImage } from '@/components/common/cms-image';
+import { getPageCopy, getSiteSettings, listGalleryItems } from '@/lib/content';
+import { pageMetadataFor } from '@/lib/seo';
 
-export const metadata = pageMetadata({
-  title: home.title,
-  description: home.description,
-  path: '/',
-  absoluteTitle: true,
-});
+export const generateMetadata = () => pageMetadataFor('home', '/', { absoluteTitle: true });
 
 // The 3D gallery is expensive: never hand it more than this many items.
 const MAX_GALLERY_ITEMS = 12;
 
-export default function Home() {
+export default async function Home() {
+  const [copy, { person }, galleryItems] = await Promise.all([
+    getPageCopy('home'),
+    getSiteSettings(),
+    listGalleryItems(),
+  ]);
+
   return (
     <>
       <ClickSpark sparkColor="#000" sparkSize={10} sparkRadius={15} sparkCount={8} duration={400} />
@@ -30,15 +30,9 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           {/* Text Content */}
           <div className="flex flex-col justify-center gap-4 px-6 pt-8 md:col-span-8 md:px-8 md:pr-8">
-            <h1 className="font-mono text-4xl font-medium md:text-5xl">
-              Azra Muhammad Bhaskarogra
-            </h1>
+            <h1 className="font-mono text-4xl font-medium md:text-5xl">{copy.heroTitle}</h1>
 
-            <p className="prose text-muted-foreground">
-              An inquisitive software artisan and digital conjurer, passionately immersed in the
-              intricate symphony of codecraft, perpetually driven by a relentless quest for
-              computational elegance and interactive ingenuity.
-            </p>
+            <p className="prose text-muted-foreground">{copy.heroDescription}</p>
 
             <Link
               href="/about"
@@ -60,9 +54,8 @@ export default function Home() {
                 backgroundSize: '20px 20px',
               }}
             >
-              <Image
-                src="/images/me-square.webp"
-                alt="Azra Muhammad Bhaskarogra"
+              <CmsImage
+                media={person.avatar}
                 fill
                 priority
                 className="object-cover"
