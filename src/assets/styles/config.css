@@ -165,9 +165,9 @@
   --color-backdrop: var(--backdrop);
 
   /* Fonts */
-  --font-sans: 'Figtree', sans-serif;
-  --font-serif: 'Figtree', serif;
-  --font-mono: 'Figtree', monospace;
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-serif: var(--font-figtree), serif;
+  --font-mono: var(--font-figtree), monospace;
 
   /* Border Radius */
   --radius-sm: calc(var(--radius) - 4px);
