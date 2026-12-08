@@ -24,6 +24,19 @@
       "recommended": true,
       "suspicious": {
         "noExplicitAny": "off"
+      },
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["@/configs/*", "@/lib/content/local", "@/lib/content/local-data/**"],
+                "message": "Content is read only through '@/lib/content' (docs/adr/0003). Only src/lib/content/** may import the local adapter and its data."
+              }
+            ]
+          }
+        }
       }
     }
   },
@@ -34,11 +47,11 @@
   },
   "overrides": [
     {
-      "includes": ["src/lib/utils.ts"],
+      "includes": ["src/lib/content/**"],
       "linter": {
         "rules": {
           "style": {
-            "useNodejsImportProtocol": "off"
+            "noRestrictedImports": "off"
           }
         }
       }
