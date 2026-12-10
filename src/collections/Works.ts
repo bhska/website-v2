@@ -1,0 +1,78 @@
+import type { CollectionConfig } from 'payload';
+import { CONTENT_TAGS } from '@/lib/content/tags';
+import { isLoggedIn, publishedOrLoggedIn } from '@/lib/payload/access';
+import { LIMITS, orderField, urlField } from '@/lib/payload/fields';
+import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
+import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
+import { slugField } from '@/lib/payload/slug';
+
+// Shown in the work list and, when highlighted, on the home page.
+const invalidate = { tags: [CONTENT_TAGS.works], paths: ['/work', '/'] };
+
+export const Works: CollectionConfig = {
+  slug: 'works',
+  labels: { singular: 'Work', plural: 'Works' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'client', 'year', 'highlighted', '_status', 'updatedAt'],
+    livePreview: { url: () => previewURL('/work'), breakpoints: livePreviewBreakpoints },
+  },
+  access: {
+    read: publishedOrLoggedIn,
+    create: isLoggedIn,
+    update: isLoggedIn,
+    delete: isLoggedIn,
+  },
+  versions: {
+    drafts: { autosave: { interval: 2000 }, schedulePublish: true },
+    maxPerDoc: 50,
+  },
+  hooks: {
+    afterChange: [revalidateCollectionChange(invalidate)],
+    afterDelete: [revalidateCollectionDelete(invalidate)],
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true, maxLength: LIMITS.title },
+    { name: 'description', type: 'textarea', required: true, maxLength: LIMITS.description },
+    { name: 'client', type: 'text', required: true, maxLength: LIMITS.name },
+    {
+      name: 'category',
+      type: 'text',
+      required: true,
+      maxLength: LIMITS.label,
+      admin: { description: 'For example Web, Mobile, UI/UX or Drone.' },
+    },
+    { name: 'year', type: 'number', required: true, min: 1990, max: 2100, index: true },
+    {
+      name: 'participation',
+      type: 'text',
+      maxLength: LIMITS.name,
+      admin: { description: 'Your role, for example Full-Stack Developer.' },
+    },
+    {
+      name: 'techStack',
+      type: 'text',
+      hasMany: true,
+      maxRows: 12,
+      admin: { description: 'One entry per technology.' },
+    },
+    {
+      name: 'images',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 12,
+      admin: { description: 'Screenshots, in display order.' },
+    },
+    urlField({ name: 'url', label: 'URL' }),
+    {
+      name: 'highlighted',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: { position: 'sidebar', description: 'Show on the home page.' },
+    },
+    orderField(),
+    slugField({ collection: 'works', from: 'title' }),
+  ],
+};

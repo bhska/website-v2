@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import mdx from '@next/mdx';
+import { withPayload } from '@payloadcms/next/withPayload';
 import { REMOTE_IMAGE_HOSTS } from './src/lib/image-hosts';
 
 const withMDX = mdx({
@@ -11,8 +12,8 @@ const nextConfig: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   output: 'standalone',
   experimental: {
-    // The app will have two root layouts (the site and Payload's admin), so a 404 has no single
-    // layout to render in. src/app/global-not-found.tsx renders the site's 404 instead.
+    // The app has two root layouts (site and Payload admin), so a 404 has no single layout to
+    // render in. src/app/global-not-found.tsx renders the site's 404 instead.
     globalNotFound: true,
     optimizePackageImports: ['lucide-react', 'clsx', 'tailwind-merge'],
   },
@@ -52,4 +53,17 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default withMDX(nextConfig);
+const configWithPayload = withPayload(withMDX(nextConfig));
+
+// withPayload adds client-hint headers (Accept-CH, Critical-CH, Vary) to every path, for the
+// admin's theme detection. Critical-CH makes browsers repeat the first request of a visit, so
+// keep them off the public site.
+export default {
+  ...configWithPayload,
+  headers: async () =>
+    ((await configWithPayload.headers?.()) ?? []).map((rule) =>
+      rule.headers.some((header) => header.key === 'Accept-CH')
+        ? { ...rule, source: '/admin/:path*' }
+        : rule,
+    ),
+} satisfies NextConfig;

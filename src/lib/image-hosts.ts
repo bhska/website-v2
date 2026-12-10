@@ -9,6 +9,9 @@ export const REMOTE_IMAGE_HOSTS = [
   '*.spotifycdn.com',
 ] as const;
 
+// Public origin of the R2 bucket. CMS uploads (src/payload.config.ts) are served from here.
+export const MEDIA_BASE_URL = 'https://bucket.bhsk.dev';
+
 export const isRemoteImageHost = (hostname: string) =>
   REMOTE_IMAGE_HOSTS.some((pattern) => {
     if (!pattern.startsWith('*.')) return hostname === pattern;
