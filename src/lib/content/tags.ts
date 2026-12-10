@@ -13,6 +13,7 @@ export const CONTENT_TAGS = {
   media: 'media',
   siteSettings: 'site-settings',
   pageCopy: 'page-copy',
+  redirects: 'redirects',
 } as const;
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS];

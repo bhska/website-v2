@@ -11,12 +11,18 @@ export type MediaRef = {
 };
 
 // --- Rich text ---------------------------------------------------------------
-// A small Lexical-like node tree. Only the node kinds the data uses today exist;
-// headings, lists and links arrive with the Payload/Lexical adapter.
+// A small Lexical-like node tree: the node kinds the content uses (paragraphs, headings, lists,
+// quotes, code blocks, images, links and text with formatting). The Payload adapter maps the
+// editor's JSON to it, and <RichText> renders it.
 
 // Bitmask, same values as Lexical's text formats.
 export const TEXT_FORMAT_BOLD = 1;
 export const TEXT_FORMAT_ITALIC = 2;
+export const TEXT_FORMAT_STRIKETHROUGH = 4;
+export const TEXT_FORMAT_UNDERLINE = 8;
+export const TEXT_FORMAT_CODE = 16;
+export const TEXT_FORMAT_SUBSCRIPT = 32;
+export const TEXT_FORMAT_SUPERSCRIPT = 64;
 
 export type RichTextTextNode = {
   type: 'text';
@@ -24,15 +30,72 @@ export type RichTextTextNode = {
   format: number;
 };
 
+export type RichTextLinebreakNode = { type: 'linebreak' };
+
+export type RichTextLinkNode = {
+  type: 'link';
+  url: string;
+  newTab: boolean;
+  children: (RichTextTextNode | RichTextLinebreakNode)[];
+};
+
+export type RichTextInlineNode = RichTextTextNode | RichTextLinebreakNode | RichTextLinkNode;
+
 export type RichTextParagraphNode = {
   type: 'paragraph';
-  children: RichTextTextNode[];
+  children: RichTextInlineNode[];
 };
+
+export type RichTextHeadingNode = {
+  type: 'heading';
+  tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  children: RichTextInlineNode[];
+};
+
+export type RichTextListItemNode = {
+  type: 'listitem';
+  // Inline content, then optionally a nested list.
+  children: (RichTextInlineNode | RichTextListNode)[];
+};
+
+export type RichTextListNode = {
+  type: 'list';
+  listType: 'number' | 'bullet';
+  start: number;
+  children: RichTextListItemNode[];
+};
+
+export type RichTextQuoteNode = {
+  type: 'quote';
+  children: RichTextInlineNode[];
+};
+
+export type RichTextCodeNode = {
+  type: 'code';
+  language: string;
+  code: string;
+};
+
+export type RichTextImageNode = {
+  type: 'image';
+  image: MediaRef;
+};
+
+export type RichTextRuleNode = { type: 'horizontalrule' };
+
+export type RichTextBlockNode =
+  | RichTextParagraphNode
+  | RichTextHeadingNode
+  | RichTextListNode
+  | RichTextQuoteNode
+  | RichTextCodeNode
+  | RichTextImageNode
+  | RichTextRuleNode;
 
 export type RichTextDocument = {
   root: {
     type: 'root';
-    children: RichTextParagraphNode[];
+    children: RichTextBlockNode[];
   };
 };
 
@@ -104,7 +167,7 @@ export type Experience = {
   slug: string;
   organization: string;
   role: string;
-  // Display label such as 'Dec 2025 - Present'. Structured start/end dates come with the CMS.
+  // Display label such as 'Dec 2025 - Present', from the start and end dates unless overridden.
   period: string;
   // Work mode and contract type badges, e.g. ['remote', 'freelance'].
   status: string[];
