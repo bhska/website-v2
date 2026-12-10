@@ -14,6 +14,6 @@ Content moves out of the codebase into Payload 3, running inside the same Next.j
 ## Implementation notes (phase 2)
 
 - Payload runs in the same Next.js app: `src/app/(payload)` holds the admin (`/admin`) and the REST/GraphQL API (`/api`), and the public site lives in `src/app/(site)`. They are two root layouts, so `src/app/global-not-found.tsx` (behind `experimental.globalNotFound`) renders the site's 404.
-- The schema changes only through migrations in `src/migrations`. `bun run build` runs `payload migrate` before `next build` (skipped on preview deployments, which share the production database). The dev server never pushes the schema.
+- Deployed environments change the schema only through migrations in `src/migrations`. `bun run build` runs `payload migrate` before `next build` (skipped on preview deployments, which share the production database). The dev server does not push the schema either, unless `PAYLOAD_DB_PUSH=true` is set explicitly, which is meant for a throwaway database only.
 - Admin sign-in is a password or GitHub/Google through `payload-oauth2`. OAuth only signs in an existing user whose verified email is in `ADMIN_EMAILS`; nobody can register from the admin, and `scripts/seed-admin.ts` creates the first user.
-- Scheduled Publish is a Payload job run by `GET /api/payload-jobs/run`, protected by `CRON_SECRET` and called by the daily cron in `vercel.json`.
+- Scheduled Publish is a Payload job run by `GET /api/payload-jobs/run`, called by the daily cron in `vercel.json`. The endpoint accepts either `Authorization: Bearer <CRON_SECRET>` (what Vercel Cron sends; a missing or empty secret never matches) or a logged-in owner session.

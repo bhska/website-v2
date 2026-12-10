@@ -1,3 +1,4 @@
+import { ValidationError } from 'payload';
 import type { CollectionSlug, FieldHook, TextField } from 'payload';
 
 const MAX_SLUG_LENGTH = 120;
@@ -13,6 +14,10 @@ export const slugify = (input: string): string =>
     .replace(/^-+|-+$/g, '')
     .slice(0, MAX_SLUG_LENGTH)
     .replace(/-+$/g, '');
+
+// Used when the source text has no ASCII letters or digits (for example only emoji).
+const FALLBACK_SLUG = 'item';
+const MAX_ATTEMPTS = 50;
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -34,17 +39,19 @@ export const slugField = ({ collection, from }: SlugFieldOptions): TextField => 
     if (typeof value === 'string' && value.trim() !== '') return slugify(value);
     if (operation !== 'create') return value;
 
-    const base = slugify(
-      sources
-        .map((source) => data?.[source])
-        .filter((part): part is string => typeof part === 'string')
-        .join(' '),
-    );
-    if (!base) return value;
+    const source = sources
+      .map((name) => data?.[name])
+      .filter((part): part is string => typeof part === 'string')
+      .join(' ')
+      .trim();
+    // Nothing typed yet (an untitled draft): leave the slug empty.
+    if (!source) return value;
+    const base = slugify(source) || FALLBACK_SLUG;
 
-    for (let attempt = 1; attempt <= 50; attempt++) {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const suffix = attempt === 1 ? '' : `-${attempt}`;
-      const candidate = `${base.slice(0, MAX_SLUG_LENGTH - suffix.length)}${suffix}`;
+      // Cut the base first and drop a dash the cut may leave, so the suffix never follows `--`.
+      const candidate = `${base.slice(0, MAX_SLUG_LENGTH - suffix.length).replace(/-+$/g, '')}${suffix}`;
       const { totalDocs } = await req.payload.count({
         collection,
         where: { slug: { equals: candidate } },
@@ -53,7 +60,13 @@ export const slugField = ({ collection, from }: SlugFieldOptions): TextField => 
       });
       if (totalDocs === 0) return candidate;
     }
-    return base;
+    throw new ValidationError({
+      collection,
+      errors: [
+        { path: 'slug', message: 'Could not find a free slug. Type one in the Slug field.' },
+      ],
+      req,
+    });
   };
 
   return {

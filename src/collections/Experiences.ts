@@ -35,6 +35,16 @@ export const Experiences: CollectionConfig = {
         {
           name: 'endDate',
           type: 'date',
+          validate: (
+            value: Date | string | null | undefined,
+            { siblingData }: { siblingData: any },
+          ) => {
+            const start = siblingData?.startDate;
+            if (!value || !start) return true;
+            return (
+              new Date(value) >= new Date(start) || 'The end date cannot be before the start date.'
+            );
+          },
           admin: {
             date: { pickerAppearance: 'monthOnly', displayFormat: 'MMM yyyy' },
             description: 'Leave empty for a current role.',

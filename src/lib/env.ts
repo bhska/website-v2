@@ -19,7 +19,9 @@ export const env = createEnv({
 
     // Payload CMS: database (Neon). The pooled URL serves the app, the unpooled one runs migrations.
     DATABASE_URL: z.string().min(1),
-    DATABASE_URL_UNPOOLED: z.string().min(1).optional(),
+    // Required in production: `payload migrate` must not run through Neon's transaction pooler.
+    DATABASE_URL_UNPOOLED:
+      process.env.NODE_ENV === 'production' ? z.string().min(1) : z.string().min(1).optional(),
     PAYLOAD_SECRET: z.string().min(32),
     // Vercel sends `Authorization: Bearer $CRON_SECRET` on cron invocations.
     CRON_SECRET: z.string().min(16),
@@ -85,7 +87,9 @@ export const env = createEnv({
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
   },
-  // CI builds and `vercel env`-less shells can set SKIP_ENV_VALIDATION=1.
-  skipValidation: Boolean(process.env.SKIP_ENV_VALIDATION),
+  // CI builds and `vercel env`-less shells can set SKIP_ENV_VALIDATION=1. Never on production
+  // Vercel deployments, so a missing CRON_SECRET or database URL cannot slip through.
+  skipValidation:
+    Boolean(process.env.SKIP_ENV_VALIDATION) && process.env.VERCEL_ENV !== 'production',
   emptyStringAsUndefined: true,
 });

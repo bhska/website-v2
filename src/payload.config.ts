@@ -22,6 +22,7 @@ import { SiteSettings } from './globals/SiteSettings';
 import { env } from './lib/env';
 import { MEDIA_BASE_URL } from './lib/image-hosts';
 import { isLoggedIn, isPublic } from './lib/payload/access';
+import { isCronRequest } from './lib/payload/cron';
 import { oauthPlugins } from './lib/payload/oauth';
 import { getServerURL } from './lib/payload/server-url';
 import { siteURL } from './resources/config';
@@ -89,7 +90,7 @@ export default buildConfig({
     access: {
       run: ({ req }) => {
         if (isLoggedIn({ req })) return true;
-        return req.headers.get('authorization') === `Bearer ${env.CRON_SECRET}`;
+        return isCronRequest(req.headers, env.CRON_SECRET);
       },
     },
   },

@@ -6,8 +6,9 @@ import { siteURL } from '@/resources';
  * hostname, and local runs use localhost. SERVER_URL overrides all of them.
  */
 export const getServerURL = (): string => {
-  const override = process.env.SERVER_URL?.replace(/\/+$/, '');
-  if (override) return override;
+  const override = process.env.SERVER_URL;
+  // Callers append paths, so keep only the origin (drops any path, query or fragment).
+  if (override) return new URL(override).origin;
   if (process.env.VERCEL_ENV === 'production') return siteURL;
   if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;

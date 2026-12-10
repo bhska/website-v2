@@ -21,8 +21,13 @@ type Targets = {
   layout?: boolean;
 };
 
+// Admin autosaves arrive as `?autosave=true`. `req.query` is the raw parsed query string, so
+// the value is the string 'true' there; a boolean is accepted too in case a caller sets it.
+const isAutosave = (req: PayloadRequest) =>
+  req.query?.autosave === true || req.query?.autosave === 'true';
+
 const shouldSkip = (req: PayloadRequest) =>
-  Boolean(req.context?.disableRevalidate) || req.query?.autosave === 'true';
+  Boolean(req.context?.disableRevalidate) || isAutosave(req);
 
 const revalidateTargets = (
   req: PayloadRequest,

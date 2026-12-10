@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { CONTENT_TAGS } from '@/lib/content/tags';
 import { isLoggedIn, isPublic } from '@/lib/payload/access';
-import { LIMITS, orderField, urlField } from '@/lib/payload/fields';
+import { LIMITS, yearField, orderField, urlField } from '@/lib/payload/fields';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
 import { slugField } from '@/lib/payload/slug';
 
@@ -21,7 +21,7 @@ export const Certificates: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: LIMITS.title },
-    { name: 'year', type: 'number', required: true, min: 1990, max: 2100, index: true },
+    yearField(),
     { name: 'image', type: 'upload', relationTo: 'media', required: true },
     {
       name: 'credentialId',

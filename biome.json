@@ -16,7 +16,9 @@
       "!public",
       "!src/payload-types.ts",
       "!src/migrations",
-      "!src/app/(payload)"
+      "!src/app/(payload)/layout.tsx",
+      "!src/app/(payload)/admin",
+      "!src/app/(payload)/api"
     ]
   },
   "formatter": {

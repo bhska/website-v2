@@ -26,16 +26,20 @@ const adminEmails = (): string[] =>
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
 
+// Preview deployments get a new hostname per build, which can never match the callback URL
+// registered with GitHub or Google, so sign-in with a provider is off there.
+const isPreview = process.env.VERCEL_ENV === 'preview';
+
 export const oauthProviders: OAuthProvider[] = [
   {
     id: 'github',
     label: 'GitHub',
-    enabled: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+    enabled: !isPreview && Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
   },
   {
     id: 'google',
     label: 'Google',
-    enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    enabled: !isPreview && Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
   },
 ];
 

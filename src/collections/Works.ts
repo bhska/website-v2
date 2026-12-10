@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { CONTENT_TAGS } from '@/lib/content/tags';
 import { isLoggedIn, publishedOrLoggedIn } from '@/lib/payload/access';
-import { LIMITS, orderField, urlField } from '@/lib/payload/fields';
+import { LIMITS, yearField, orderField, urlField } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
 import { slugField } from '@/lib/payload/slug';
@@ -15,7 +15,11 @@ export const Works: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'client', 'year', 'highlighted', '_status', 'updatedAt'],
-    livePreview: { url: () => previewURL('/work'), breakpoints: livePreviewBreakpoints },
+    livePreview: {
+      url: ({ data }) =>
+        previewURL(data?.title ? `/work?project=${encodeURIComponent(data.title)}` : '/work'),
+      breakpoints: livePreviewBreakpoints,
+    },
   },
   access: {
     read: publishedOrLoggedIn,
@@ -42,7 +46,7 @@ export const Works: CollectionConfig = {
       maxLength: LIMITS.label,
       admin: { description: 'For example Web, Mobile, UI/UX or Drone.' },
     },
-    { name: 'year', type: 'number', required: true, min: 1990, max: 2100, index: true },
+    yearField(),
     {
       name: 'participation',
       type: 'text',

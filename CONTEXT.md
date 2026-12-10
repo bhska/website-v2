@@ -41,7 +41,7 @@ The editable hero title, description and SEO fields of a fixed page such as home
 _Avoid_: Page content, static text
 
 **Media**:
-An uploaded image, stored in the R2 bucket under `cms/` and always carrying alt text. Posts, Works, Experiences, Certificates, Gallery Items and Site Settings point at Media.
+An uploaded image, stored in the R2 bucket under `cms/` and always carrying alt text. Posts, Works, Experiences, Certificates, Gallery Items, Uses Items and Site Settings point at Media. A Media still in use cannot be deleted.
 _Avoid_: Asset, file, upload (as the noun)
 
 **Site Settings**:
@@ -61,4 +61,4 @@ The stable URL segment of a Post or Work. Changing it leaves a redirect from the
 _Avoid_: Permalink, handle
 
 **Live Preview**:
-The admin view that shows a Post or Work beside its form at mobile and desktop widths while it is edited.
+The admin view that shows the public page of a Post or Work beside its form at mobile and desktop widths. Until the site reads from the CMS (phase 3) it shows the published content, not the unsaved draft.

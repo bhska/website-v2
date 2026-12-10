@@ -6,11 +6,25 @@ export const LIMITS = {
   label: 60,
   name: 120,
   summary: 300,
+  // Post summaries run longer: the blog list and meta description show them in full.
+  postSummary: 400,
   description: 500,
   url: 500,
 } as const;
 
-const HTTP_URL = /^https?:\/\/\S+$/i;
+// http(s) with a host, parsed rather than pattern-matched so `https://?` or `https:///x` fail.
+const isHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '';
+  } catch {
+    return false;
+  }
+};
+
+// One `@`, a non-empty local part and a domain with a dot, no spaces. Query parameters allowed.
+const isMailto = (value: string) =>
+  /^mailto:[^\s@/?#]+@[^\s@/?#.]+(\.[^\s@/?#.]+)+(\?\S*)?$/i.test(value);
 
 type UrlFieldOptions = Pick<TextField, 'name' | 'label' | 'required' | 'admin'> & {
   // Also accept `mailto:` links, for contact links.
@@ -24,8 +38,8 @@ export const urlField = ({ allowMailto = false, ...field }: UrlFieldOptions): Te
   maxLength: LIMITS.url,
   validate: (value: string | null | undefined) => {
     if (!value) return true;
-    if (HTTP_URL.test(value)) return true;
-    if (allowMailto && /^mailto:\S+@\S+$/i.test(value)) return true;
+    if (isHttpUrl(value)) return true;
+    if (allowMailto && isMailto(value)) return true;
     return allowMailto
       ? 'Enter an https:// URL or a mailto: link.'
       : 'Enter an absolute https:// URL.';
@@ -39,4 +53,16 @@ export const orderField = (): NumberField => ({
   defaultValue: 0,
   index: true,
   admin: { position: 'sidebar', description: 'Display order. Lower numbers come first.', step: 1 },
+});
+
+// A whole calendar year, in a range the site can display.
+export const yearField = (): NumberField => ({
+  name: 'year',
+  type: 'number',
+  required: true,
+  min: 1990,
+  max: 2100,
+  index: true,
+  validate: (value: number | null | undefined) =>
+    value == null || Number.isInteger(value) || 'Enter a whole year, for example 2024.',
 });

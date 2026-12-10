@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { CONTENT_TAGS } from '@/lib/content/tags';
 import { isLoggedIn, isPublic } from '@/lib/payload/access';
+import { guardMediaDelete } from '@/lib/payload/media-references';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
 
 // Uploaded files live in the R2 bucket under `cms/` (see payload.config.ts) and are served
@@ -31,6 +32,7 @@ export const Media: CollectionConfig = {
     ],
   },
   hooks: {
+    beforeDelete: [guardMediaDelete],
     // Uploading a file changes no page. Editing or deleting one can (alt text, a replaced file).
     afterChange: [
       (args) =>

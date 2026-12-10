@@ -47,8 +47,7 @@ export const Posts: CollectionConfig = {
       name: 'summary',
       type: 'textarea',
       required: true,
-      // The blog list and meta description show this. Long enough for the existing posts.
-      maxLength: 400,
+      maxLength: LIMITS.postSummary,
     },
     {
       name: 'language',

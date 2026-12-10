@@ -92,7 +92,7 @@ export const SiteSettings: GlobalConfig = {
           maxLength: LIMITS.url,
           validate: (value: string | null | undefined) =>
             !value ||
-            /^\/[a-z0-9\-/]*$/.test(value) ||
+            /^\/(?!\/)[a-z0-9\-/]*$/.test(value) ||
             'Enter a path starting with /, for example /about.',
         },
       ],
