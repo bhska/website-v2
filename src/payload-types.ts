@@ -211,6 +211,10 @@ export interface Media {
    * Describe the image for screen readers and search engines.
    */
   alt: string;
+  /**
+   * Where the image was imported from. Set by the content migration.
+   */
+  sourceUrl?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -315,6 +319,10 @@ export interface Experience {
    * Leave empty for a current role.
    */
   endDate?: string | null;
+  /**
+   * Optional. Replaces the period shown on the site, for example "2024 - Present". Leave empty to show the start and end dates.
+   */
+  periodLabel?: string | null;
   /**
    * Work mode and contract type badges.
    */
@@ -754,6 +762,7 @@ export interface ExperiencesSelect<T extends boolean = true> {
   role?: T;
   startDate?: T;
   endDate?: T;
+  periodLabel?: T;
   status?: T;
   description?: T;
   logo?: T;
@@ -825,6 +834,7 @@ export interface UsesItemsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  sourceUrl?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
