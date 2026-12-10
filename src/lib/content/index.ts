@@ -8,8 +8,8 @@ import type { PageKey } from './types';
 // Server-only: client components receive content as props and may only
 // `import type` from '@/lib/content/types'.
 //
-// Phase 2: pick the Payload adapter here, and wrap these calls in `use cache` with
-// `cacheTag('works')` etc. (needs `cacheComponents` in next.config) so edits revalidate by tag.
+// Phase 3: pick the Payload adapter here, and wrap these calls in `use cache` with
+// `cacheTag(CONTENT_TAGS.works)` etc. (./tags.ts) (needs `cacheComponents` in next.config) so edits revalidate by tag.
 const source: ContentSource = localSource;
 
 // `cache` dedupes calls within one request. Arguments must be primitives to be matched.
