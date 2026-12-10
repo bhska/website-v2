@@ -14,7 +14,7 @@ import type { ContentSource } from './source';
 import type { Post, PostLanguage, PostSummary } from './types';
 
 // MDX posts stay next to the app for now. The CMS adapter replaces this directory.
-const POSTS_DIR = path.join(process.cwd(), 'src', 'app', 'blog', 'posts');
+const POSTS_DIR = path.join(process.cwd(), 'src', 'app', '(site)', 'blog', 'posts');
 
 const toIsoDate = (value: unknown): string => {
   if (value instanceof Date) return value.toISOString().split('T')[0] ?? '';

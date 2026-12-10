@@ -1,6 +1,6 @@
 import HeroSection from '@/components/common/hero-section';
-import Achievement from '@/app/about/components/achievement';
-import Awards from '@/app/about/components/awards';
+import Achievement from '@/app/(site)/about/components/achievement';
+import Awards from '@/app/(site)/about/components/awards';
 import { getPageCopy } from '@/lib/content';
 import { pageMetadataFor } from '@/lib/seo';
 

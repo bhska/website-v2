@@ -1,7 +1,7 @@
 'use client';
 
 import { ViewAnimation } from '@/providers/view-animation';
-import { Section } from '../../../components/common/section';
+import { Section } from '@/components/common/section';
 import { CmsImage } from '@/components/common/cms-image';
 import type { Certificate } from '@/lib/content/types';
 import useNextBlurhash from 'use-next-blurhash';

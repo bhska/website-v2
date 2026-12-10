@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   output: 'standalone',
   experimental: {
+    // The app will have two root layouts (the site and Payload's admin), so a 404 has no single
+    // layout to render in. src/app/global-not-found.tsx renders the site's 404 instead.
+    globalNotFound: true,
     optimizePackageImports: ['lucide-react', 'clsx', 'tailwind-merge'],
   },
   images: {
