@@ -99,7 +99,14 @@ export default async function RootLayout({
         <Header navigation={settings.navigation} />
         <div className="bg-backdrop/90 fixed top-0 right-0 left-0 z-40 mx-auto h-[53px] border-b sm:h-[73px]" />
         <div className="h-[53px] sm:h-[73px]" />
-        <main className="flex-1 divide-y sm:border-b">{children}</main>
+        <main className="flex flex-1 flex-col divide-y sm:border-b">
+          {children}
+          {/* Carries the container's side borders down to the footer on short pages.
+              -mt-px lets main's bottom border overlap the last divider when it has no height. */}
+          <div aria-hidden className="-mt-px flex-1">
+            <div className="container mx-auto h-full max-w-5xl sm:border-x" />
+          </div>
+        </main>
         <Footer />
         <Toaster />
         <Analytics />
