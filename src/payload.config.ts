@@ -19,11 +19,13 @@ import { UsesItems } from './collections/UsesItems';
 import { Works } from './collections/Works';
 import { PageCopy } from './globals/PageCopy';
 import { SiteSettings } from './globals/SiteSettings';
+import { CONTENT_TAGS } from './lib/content/tags';
 import { env } from './lib/env';
 import { MEDIA_BASE_URL } from './lib/image-hosts';
 import { isLoggedIn, isPublic } from './lib/payload/access';
 import { isCronRequest } from './lib/payload/cron';
 import { oauthPlugins } from './lib/payload/oauth';
+import { revalidateCollectionChange, revalidateCollectionDelete } from './lib/payload/revalidate';
 import { getServerURL } from './lib/payload/server-url';
 import { siteURL } from './resources/config';
 
@@ -131,11 +133,16 @@ export default buildConfig({
           ? `${siteURL}/blog/${doc?.slug ?? ''}`
           : `${siteURL}/work`,
     }),
-    // Only the collection for now. Phase 3 reads it in next.config redirects.
+    // The redirects collection. Next.js reads it through src/lib/content/redirects.ts, which is
+    // cached under the `redirects` tag that these hooks invalidate.
     redirectsPlugin({
       collections: ['posts', 'works'],
       overrides: {
         access: { read: isPublic, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
+        hooks: {
+          afterChange: [revalidateCollectionChange({ tags: [CONTENT_TAGS.redirects] })],
+          afterDelete: [revalidateCollectionDelete({ tags: [CONTENT_TAGS.redirects] })],
+        },
       },
     }),
     ...oauthPlugins(),
