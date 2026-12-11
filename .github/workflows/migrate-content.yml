@@ -20,24 +20,24 @@ concurrency:
 
 jobs:
   migrate:
-    # The job gets production database and R2 credentials. Only the owner may start it;
+    # The Migrate step gets production database and R2 credentials (scoped to that step and the check). Only the owner may start it;
     # anyone else with write access could already change workflows, so this is the gate
     # that matters for a single-owner repo.
     if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      # The direct (unpooled) connection: the script holds transactions while uploading.
-      DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
-      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
-      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      S3_BUCKET: ${{ secrets.S3_BUCKET }}
-      S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
-      S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
-      S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-      S3_REGION: auto
     steps:
       - name: Check secrets
+        env:
+          # The direct (unpooled) connection: the script holds transactions while uploading.
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          S3_REGION: auto
         run: |
           missing=0
           for name in DATABASE_URL_UNPOOLED PAYLOAD_SECRET S3_BUCKET S3_ENDPOINT S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
@@ -54,6 +54,15 @@ jobs:
       - name: Migrate
         run: bun run migrate:content ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
+          # The direct (unpooled) connection: the script holds transactions while uploading.
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          S3_REGION: auto
           # The variables the script needs are checked above; the app's other ones
           # (Spotify, Better Stack, ...) are not available here.
           SKIP_ENV_VALIDATION: '1'
