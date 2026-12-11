@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload';
 import { CONTENT_TAGS } from '@/lib/content/tags';
 import { isLoggedIn, isPublic } from '@/lib/payload/access';
+import { NAV_LINKS_MAX } from '@/lib/limits';
 import { LIMITS, urlField } from '@/lib/payload/fields';
 import { revalidateGlobalChange } from '@/lib/payload/revalidate';
 
@@ -72,7 +73,7 @@ export const SiteSettings: GlobalConfig = {
       labels: { singular: 'Contact link', plural: 'Contact links' },
       admin: { initCollapsed: true },
       fields: [
-        { name: 'name', type: 'text', required: true, maxLength: LIMITS.label },
+        { name: 'name', type: 'text', required: true, maxLength: LIMITS.contactLabel },
         {
           name: 'icon',
           type: 'text',
@@ -86,11 +87,15 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'navigation',
       type: 'array',
-      maxRows: 10,
+      maxRows: NAV_LINKS_MAX,
       labels: { singular: 'Navigation link', plural: 'Navigation links' },
-      admin: { initCollapsed: true },
+      admin: {
+        initCollapsed: true,
+        description:
+          'Up to 6 links. The Uses link is added automatically before Contact, but only when the Uses page has items and fewer than 6 links are set.',
+      },
       fields: [
-        { name: 'label', type: 'text', required: true, maxLength: LIMITS.label },
+        { name: 'label', type: 'text', required: true, maxLength: LIMITS.navLabel },
         {
           name: 'href',
           type: 'text',

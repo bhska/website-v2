@@ -42,6 +42,23 @@ const ScrollRow = ({ title, children }: { title: string; children: React.ReactNo
   </div>
 );
 
+// Placeholder row sized like a row of TrackCards, shown while the first fetch is in flight. It
+// stands in for the first row only; the other rows appear only if they have data, so they cannot
+// be reserved without leaving a gap when they do not.
+const SkeletonRow = ({ title }: { title: string }) => (
+  <ScrollRow title={title}>
+    {[1, 2, 3, 4].map((i) => (
+      <div key={i} className="flex w-28 shrink-0 flex-col gap-2">
+        <div className="bg-muted aspect-square w-full animate-pulse rounded" />
+        <div className="flex flex-col gap-1">
+          <div className="bg-muted h-3 w-20 animate-pulse rounded" />
+          <div className="bg-muted h-2.5 w-14 animate-pulse rounded" />
+        </div>
+      </div>
+    ))}
+  </ScrollRow>
+);
+
 // Track card component
 const TrackCard = ({
   title,
@@ -70,8 +87,12 @@ const TrackCard = ({
       )}
     </div>
     <div className="flex flex-col">
-      <span className="truncate text-xs font-medium">{title}</span>
-      <span className="text-muted-foreground truncate text-[10px]">{artist}</span>
+      <span className="truncate text-xs font-medium" title={title}>
+        {title}
+      </span>
+      <span className="text-muted-foreground truncate text-[10px]" title={artist}>
+        {artist}
+      </span>
     </div>
   </Link>
 );
@@ -104,7 +125,9 @@ const ArtistCard = ({
       )}
     </div>
     <div className="flex flex-col items-center">
-      <span className="max-w-full truncate text-xs font-medium">{name}</span>
+      <span className="max-w-full truncate text-xs font-medium" title={name}>
+        {name}
+      </span>
       {genres.length > 0 && (
         <span className="text-muted-foreground max-w-full truncate text-[10px]">{genres[0]}</span>
       )}
@@ -140,7 +163,9 @@ const PlaylistCard = ({
       )}
     </div>
     <div className="flex flex-col">
-      <span className="truncate text-xs font-medium">{name}</span>
+      <span className="truncate text-xs font-medium" title={name}>
+        {name}
+      </span>
       <span className="text-muted-foreground truncate text-[10px]">{tracksCount} tracks</span>
     </div>
   </Link>
@@ -153,65 +178,75 @@ export const SpotifySection = () => {
   const [topArtists, setTopArtists] = useState<SpotifyArtist[]>([]);
   const [playlists, setPlaylists] = useState<SpotifyPlaylist[]>([]);
   const [loading, setLoading] = useState(true);
+  // The first fetch threw (network or server). Not the same as nothing playing.
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
+    let unmounted = false;
+
+    // Now-playing is the one row that shows the error, so it alone decides `failed`. One
+    // request at a time: a poll that fires while the previous one is still running is
+    // skipped, so a slow response is never overwritten by an older one or thrown away.
+    let inFlight = false;
+    const loadNowPlaying = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
-        const [trackRes, topTracksRes, recentRes, artistsRes, playlistsRes] = await Promise.all([
-          fetch('/api/spotify/now-playing'),
-          fetch('/api/spotify/top-tracks'),
-          fetch('/api/spotify/recently-played'),
-          fetch('/api/spotify/top-artists'),
-          fetch('/api/spotify/playlists'),
-        ]);
-
-        if (trackRes.ok) {
-          const data = (await trackRes.json()) as SpotifyTrack;
-          if (data.title) setTrack(data);
-        }
-
-        if (topTracksRes.ok) {
-          const data = (await topTracksRes.json()) as SpotifyTopTrack[];
-          setTopTracks(data.filter((t) => t.albumImageUrl));
-        }
-
-        if (recentRes.ok) {
-          const data = (await recentRes.json()) as SpotifyRecentTrack[];
-          setRecentTracks(data.filter((t) => t.albumImageUrl));
-        }
-
-        if (artistsRes.ok) {
-          const data = (await artistsRes.json()) as SpotifyArtist[];
-          setTopArtists(data.filter((a) => a.imageUrl));
-        }
-
-        if (playlistsRes.ok) {
-          const data = (await playlistsRes.json()) as SpotifyPlaylist[];
-          setPlaylists(data.filter((p) => p.imageUrl));
-        }
+        // Time out before the next poll, so one stalled request cannot block every later one.
+        const res = await fetch('/api/spotify/now-playing', {
+          signal: AbortSignal.timeout(20_000),
+        });
+        // On failure, do not keep showing a track that may no longer be playing.
+        const data = res.ok ? ((await res.json()) as SpotifyTrack) : null;
+        if (unmounted) return;
+        setFailed(!res.ok);
+        setTrack(data?.title ? data : null);
       } catch {
-        // Silently fail
+        if (unmounted) return;
+        setFailed(true);
+        setTrack(null);
       } finally {
-        setLoading(false);
+        inFlight = false;
       }
     };
 
-    fetchData();
+    // The other rows fail quietly and independently: a bad response only hides its own row.
+    const loadList = async <T,>(
+      url: string,
+      keep: (item: T) => unknown,
+      set: (items: T[]) => void,
+    ) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = (await res.json()) as T[];
+        if (!unmounted) set(data.filter(keep));
+      } catch {
+        // Leave the row empty.
+      }
+    };
+
+    Promise.allSettled([
+      loadNowPlaying(),
+      loadList<SpotifyTopTrack>('/api/spotify/top-tracks', (t) => t.albumImageUrl, setTopTracks),
+      loadList<SpotifyRecentTrack>(
+        '/api/spotify/recently-played',
+        (t) => t.albumImageUrl,
+        setRecentTracks,
+      ),
+      loadList<SpotifyArtist>('/api/spotify/top-artists', (a) => a.imageUrl, setTopArtists),
+      loadList<SpotifyPlaylist>('/api/spotify/playlists', (p) => p.imageUrl, setPlaylists),
+    ]).then(() => {
+      if (!unmounted) setLoading(false);
+    });
 
     // Poll now playing every 30 seconds
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch('/api/spotify/now-playing');
-        if (res.ok) {
-          const data = (await res.json()) as SpotifyTrack;
-          setTrack(data.title ? data : null);
-        }
-      } catch {
-        // Silently fail
-      }
-    }, 30000);
+    const interval = setInterval(loadNowPlaying, 30000);
 
-    return () => clearInterval(interval);
+    return () => {
+      unmounted = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return (
@@ -250,25 +285,38 @@ export const SpotifySection = () => {
                 className="group flex items-center gap-4"
               >
                 <div className="relative size-16 shrink-0 overflow-hidden rounded shadow-sm transition-shadow group-hover:shadow-md">
-                  <Image
-                    src={track.albumImageUrl}
-                    alt={track.album}
-                    fill
-                    className="object-cover"
-                    sizes="64px"
-                  />
+                  {track.albumImageUrl ? (
+                    <Image
+                      src={track.albumImageUrl}
+                      alt={track.album}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  ) : (
+                    <div className="bg-muted flex h-full w-full items-center justify-center">
+                      <SpotifyIcon className="size-8 text-[#1DB954]/20" />
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="max-w-[200px] truncate text-sm font-medium md:max-w-xs">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="min-w-0 truncate text-sm font-medium" title={track.title}>
                       {track.title}
                     </span>
-                    {track.isPlaying && <PlayingIndicator />}
+                    {track.isPlaying && (
+                      <span className="shrink-0">
+                        <PlayingIndicator />
+                      </span>
+                    )}
                   </div>
-                  <span className="text-muted-foreground max-w-[200px] truncate text-xs md:max-w-xs">
+                  <span className="text-muted-foreground truncate text-xs" title={track.artist}>
                     {track.artist}
                   </span>
-                  <span className="text-muted-foreground/60 max-w-[200px] truncate text-[10px] md:max-w-xs">
+                  <span
+                    className="text-muted-foreground/60 truncate text-[10px]"
+                    title={track.album}
+                  >
                     {track.album}
                   </span>
                 </div>
@@ -278,10 +326,14 @@ export const SpotifySection = () => {
                 <div className="bg-muted/50 flex size-16 items-center justify-center rounded">
                   <SpotifyIcon className="size-8 text-[#1DB954]/20" />
                 </div>
-                <span className="text-muted-foreground text-xs">Not playing</span>
+                <span className="text-muted-foreground text-xs">
+                  {failed ? "Couldn't reach Spotify" : 'Not playing'}
+                </span>
               </div>
             )}
           </div>
+
+          {loading && <SkeletonRow title="Top Tracks" />}
 
           {/* Top Tracks */}
           {topTracks.length > 0 && (

@@ -23,23 +23,25 @@ export default function Post({ post, thumbnail }: PostProps) {
     <div className="group relative flex w-full p-1">
       <div className="flex w-full justify-center">
         {post.image && thumbnail && (
-          <CmsImage
-            width={20}
-            height={640}
-            media={post.image}
-            className="decoration-muted-foreground"
-          />
+          <div className="relative hidden aspect-video w-40 shrink-0 sm:block">
+            <CmsImage
+              fill
+              media={post.image}
+              sizes="160px"
+              className="decoration-muted-foreground object-cover"
+            />
+          </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center gap-2 p-3 transition-colors duration-150 group-hover:bg-neutral-200">
-          <h2 className="font-mono text-2xl font-medium">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-2 p-3 transition-colors duration-150 group-hover:bg-neutral-200">
+          <h2 className="line-clamp-3 text-center font-mono text-2xl font-medium break-words">
             <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
               {post.title}
             </Link>
           </h2>
           <span className="text-xs">{post.publishedAt && formatDate(post.publishedAt, false)}</span>
           {tags.length > 0 && (
-            <div className="relative z-10 flex gap-2">
+            <div className="relative z-10 flex flex-wrap justify-center gap-2">
               {tags.map((tag) => (
                 <Badge key={tag} variant="outline" asChild>
                   <Link href={tagPath(tag)}>{tag}</Link>

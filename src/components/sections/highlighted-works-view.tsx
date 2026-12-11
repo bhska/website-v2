@@ -18,7 +18,7 @@ function WorkCover({ media, title }: { media: MediaRef; title: string }) {
         media={media}
         alt={title}
         fill
-        className="object-cover object-top grayscale transition-[transform,filter,opacity] duration-300 ease-out group-hover:scale-103 group-hover:grayscale-0"
+        className="can-hover:grayscale can-hover:group-hover:grayscale-0 object-cover object-top transition-[transform,filter,opacity] duration-300 ease-out group-hover:scale-103"
         style={{ opacity: loading ? 0 : 1 }}
         sizes="(max-width: 768px) 100vw, 33vw"
         onLoad={() => setLoading(false)}
@@ -93,7 +93,7 @@ export function HighlightedWorksView({
                 </div>
 
                 <div className="flex items-start justify-between gap-4 px-1">
-                  <h3 className="font-mono text-lg leading-tight font-medium decoration-1 underline-offset-4 group-hover:underline">
+                  <h3 className="line-clamp-2 min-w-0 font-mono text-lg leading-tight font-medium break-words decoration-1 underline-offset-4 group-hover:underline">
                     {work.title}
                   </h3>
                   <div className="text-muted-foreground pt-1 font-mono text-xs whitespace-nowrap tabular-nums">

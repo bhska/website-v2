@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { ViewAnimation } from '@/providers/view-animation';
 import { Section } from '@/components/common/section';
 import { CmsImage } from '@/components/common/cms-image';
@@ -13,6 +14,32 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from '@/components/ui/carousel';
+
+// Credential ID and a Verify link, each only when the certificate has one.
+const CredentialDetails = ({ item, className }: { item: Certificate; className?: string }) => {
+  if (!item.credentialId && !item.credentialUrl) return null;
+  return (
+    <div
+      className={cn(
+        'text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs',
+        className,
+      )}
+    >
+      {item.credentialId && <span className="break-all">ID: {item.credentialId}</span>}
+      {item.credentialUrl && (
+        <a
+          href={item.credentialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Verify ${item.title}`}
+          className="text-foreground underline underline-offset-4"
+        >
+          Verify
+        </a>
+      )}
+    </div>
+  );
+};
 
 type AchievementViewProps = {
   certificates: Certificate[];
@@ -46,21 +73,23 @@ const AchievementView = ({ certificates }: AchievementViewProps) => {
           {/* Desktop: Grid layout */}
           <div className="hidden w-full columns-2 gap-0 !border-b-0 last:border-r md:block">
             {certificates.map((item) => (
-              <div className="group relative flex h-auto w-full flex-col" key={item.slug}>
+              <div
+                className="group relative flex h-auto w-full break-inside-avoid flex-col"
+                key={item.slug}
+              >
                 <div className="bg-dashed flex justify-center object-none p-6">
                   {item.image && (
                     <CmsImage
                       media={item.image}
-                      width={600}
-                      height={300}
                       blurDataURL={blurDataUrl}
-                      className="grayscale transition-[transform,filter,box-shadow] duration-200 ease-out group-hover:scale-101 group-hover:rotate-3 group-hover:shadow-md group-hover:grayscale-0"
+                      className="can-hover:grayscale can-hover:group-hover:grayscale-0 h-auto w-full transition-[transform,filter,box-shadow] duration-200 ease-out group-hover:scale-101 group-hover:rotate-3 group-hover:shadow-md"
                     />
                   )}
                 </div>
 
                 <div className="z-10 flex w-full flex-col justify-center p-4 text-center transition-colors duration-200 group-hover:bg-white">
-                  <span className="w-full text-center text-sm">{item.title}</span>
+                  <span className="w-full text-center text-sm break-words">{item.title}</span>
+                  <CredentialDetails item={item} className="mt-1" />
                 </div>
               </div>
             ))}
@@ -90,8 +119,6 @@ const AchievementView = ({ certificates }: AchievementViewProps) => {
                         {item.image && (
                           <CmsImage
                             media={item.image}
-                            width={600}
-                            height={300}
                             blurDataURL={blurDataUrl}
                             className="h-auto w-full rounded object-contain"
                           />
@@ -99,7 +126,10 @@ const AchievementView = ({ certificates }: AchievementViewProps) => {
                       </div>
 
                       <div className="flex w-full flex-col justify-center py-3 text-center">
-                        <span className="w-full text-center text-sm font-medium">{item.title}</span>
+                        <span className="w-full text-center text-sm font-medium break-words">
+                          {item.title}
+                        </span>
+                        <CredentialDetails item={item} className="mt-1" />
                       </div>
                     </div>
                   </CarouselItem>

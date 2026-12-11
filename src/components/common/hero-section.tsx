@@ -10,8 +10,10 @@ interface HeroSectionProps {
 const HeroSection = ({ title, description }: HeroSectionProps) => {
   return (
     <Section>
-      <div className="bg-dashed flex aspect-auto flex-col justify-center p-10 md:aspect-[16/3]">
-        <h1 className="font-mono text-5xl font-medium">{title}</h1>
+      <div className="bg-dashed flex min-h-40 flex-col justify-center p-6 sm:p-10 md:min-h-56">
+        <h1 className="font-mono text-4xl font-medium break-words hyphens-auto sm:text-5xl">
+          {title}
+        </h1>
 
         <p className="prose mt-4 !w-full">{description}</p>
       </div>

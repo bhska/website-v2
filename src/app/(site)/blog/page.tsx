@@ -37,7 +37,7 @@ export default async function Blog() {
           viewport={{ once: true }}
         >
           <div className="flex flex-col p-10">
-            <Posts range={[1, 3]} thumbnail />
+            <Posts range={[1, 3]} thumbnail emptyMessage="No posts yet. Check back soon." />
             <Posts range={[4]} columns="2" />
           </div>
         </ViewAnimation>

@@ -26,7 +26,12 @@ export const MobileMenu = ({ navigation }: MobileMenuProps) => {
       )}
     >
       {navigation.map((link) => (
-        <ActiveLink key={link.href} href={link.href} onClick={() => setIsOpen(false)}>
+        <ActiveLink
+          key={link.href}
+          href={link.href}
+          className="py-2 text-base"
+          onClick={() => setIsOpen(false)}
+        >
           {link.label}
         </ActiveLink>
       ))}

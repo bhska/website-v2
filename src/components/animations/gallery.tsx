@@ -39,6 +39,9 @@ function getFontSize(font: string): number {
   return match ? Number.parseInt(match[1], 10) : 30;
 }
 
+// Widest a caption may be, as a share of the plane it sits under.
+const MAX_TITLE_WIDTH_RATIO = 0.92;
+
 function createTextTexture(
   gl: GL,
   text: string,
@@ -134,8 +137,16 @@ class Title {
     });
     this.mesh = new Mesh(this.gl, { geometry, program });
     const aspect = width / height;
-    const textHeightScaled = this.plane.scale.y * 0.15;
-    const textWidthScaled = textHeightScaled * aspect;
+    // The label is a texture drawn from one line of text, so its width grows with the text.
+    // Shrink it (keeping its aspect) so it never reaches past the plane it is captioning.
+    // The plane is not scaled yet here, so its width in this space is 1.
+    let textHeightScaled = this.plane.scale.y * 0.15;
+    let textWidthScaled = textHeightScaled * aspect;
+    const maxTextWidth = this.plane.scale.x * MAX_TITLE_WIDTH_RATIO;
+    if (textWidthScaled > maxTextWidth) {
+      textWidthScaled = maxTextWidth;
+      textHeightScaled = textWidthScaled / aspect;
+    }
     this.mesh.scale.set(textWidthScaled, textHeightScaled, 1);
     this.mesh.position.y = -this.plane.scale.y * 0.5 - textHeightScaled * 0.5 - 0.05;
     this.mesh.setParent(this.plane);

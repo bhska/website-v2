@@ -1,5 +1,6 @@
 'use client';
 
+import { GALLERY_LABEL_MAX } from '@/lib/limits';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,6 +23,17 @@ type HomeGalleryProps = {
   items: GalleryItem[];
 };
 
+const MAX_GALLERY_ITEMS = 12;
+
+// Cut by code point, so an emoji at the cut is never split into a lone surrogate.
+const clampLabel = (label: string) => {
+  const characters = Array.from(label);
+  if (characters.length <= GALLERY_LABEL_MAX) return label;
+  return `${characters
+    .slice(0, GALLERY_LABEL_MAX - 1)
+    .join('')
+    .trimEnd()}…`;
+};
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export const HomeGallery = ({ items }: HomeGalleryProps) => {
@@ -30,9 +42,15 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
   // first client render match.
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [inView, setInView] = useState(false);
-  // The WebGL gallery takes plain `{ image, text }` pairs.
+  // The WebGL gallery takes plain `{ image, text }` pairs. It draws only the short label, cut
+  // to the schema limit so older, longer labels cannot run wide, and only the first few items:
+  // each one becomes a GPU texture, doubled for the endless loop.
   const galleryItems = useMemo(
-    () => items.map((item) => ({ image: item.image.src, text: item.label })),
+    () =>
+      items.slice(0, MAX_GALLERY_ITEMS).map((item) => ({
+        image: item.image.src,
+        text: clampLabel(item.label),
+      })),
     [items],
   );
 
