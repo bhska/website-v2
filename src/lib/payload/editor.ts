@@ -6,12 +6,15 @@ type FeaturesFn = Extract<
   (...args: never[]) => unknown
 >;
 
-// The default editor without the two features the site cannot render (src/lib/content/lexical.ts
-// maps the rest): checklists, whose checked state the document model has no place for, and
-// links to other documents, which need a route per collection. Links stay available as custom
+// The default editor without the features the site cannot render (src/lib/content/lexical.ts
+// maps the rest): checklists, whose checked state the document model has no place for,
+// relationship blocks, which have no rendering on the site, and links to other documents,
+// which need a route per collection. Links stay available as custom
 // URLs. Used by the admin's default editor and as the base of the post body editor.
+const UNRENDERED_FEATURES = new Set(['checklist', 'relationship', 'link']);
+
 export const siteEditorFeatures: FeaturesFn = ({ defaultFeatures }) => [
-  ...defaultFeatures.filter(({ key }) => key !== 'checklist' && key !== 'link'),
+  ...defaultFeatures.filter(({ key }) => !UNRENDERED_FEATURES.has(key)),
   LinkFeature({ enabledCollections: [] }),
 ];
 

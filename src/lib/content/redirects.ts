@@ -59,7 +59,11 @@ export const redirectOrNotFound = async (path: string): Promise<never> => {
   const target =
     process.env.CONTENT_SOURCE === 'local'
       ? undefined
-      : await findRedirect(path).catch(() => undefined);
+      : await findRedirect(path).catch((error: unknown) => {
+          // Keep serving the 404, but leave a trace: a broken lookup turns every redirect off.
+          console.error('Redirect lookup failed for %s', path, error);
+          return undefined;
+        });
   if (target) permanentRedirect(target);
   notFound();
 };
