@@ -245,6 +245,13 @@ const buildReaders = (draft: boolean) => {
   };
 };
 
+// `unstable_cache` entries persist across deployments, and a script that writes content with
+// revalidation off (the seed and migration scripts have no Next.js request to revalidate in)
+// would otherwise stay invisible behind an old entry. Putting the deployment id in the key gives
+// every deployment a fresh cache, filled when it is built. Edits in the admin still invalidate
+// by tag as before.
+const DEPLOYMENT = process.env.VERCEL_DEPLOYMENT_ID ?? 'local';
+
 // Wraps a reader in the data cache. The Media tag is on every entry because every entry embeds
 // image URLs and alt text.
 const cached = <Args extends unknown[], Result>(
@@ -252,7 +259,7 @@ const cached = <Args extends unknown[], Result>(
   tag: ContentTag,
   reader: Reader<Args, Result>,
 ): Reader<Args, Result> =>
-  unstable_cache(reader, ['content', name], { tags: [tag, CONTENT_TAGS.media] });
+  unstable_cache(reader, ['content', name, DEPLOYMENT], { tags: [tag, CONTENT_TAGS.media] });
 
 const published = buildReaders(false);
 

@@ -4,7 +4,7 @@ import { CmsImage } from '@/components/common/cms-image';
 import { Badge } from '@/components/ui/badge';
 import type { PostSummary } from '@/lib/content/types';
 import { formatDate } from '@/lib/date';
-import { tagPath, tagSlug } from '@/lib/post-tags';
+import { tagPath, uniqueTags } from '@/lib/post-tags';
 import Link from 'next/link';
 
 interface PostProps {
@@ -17,7 +17,7 @@ const MAX_TAGS = 3;
 // The title link covers the whole card (`after:absolute after:inset-0`), and the tag links sit
 // above it, so the card stays one click target without nesting a link in a link.
 export default function Post({ post, thumbnail }: PostProps) {
-  const tags = post.tags.filter((tag) => tagSlug(tag)).slice(0, MAX_TAGS);
+  const tags = uniqueTags(post.tags).slice(0, MAX_TAGS);
 
   return (
     <div className="group relative flex w-full p-1">

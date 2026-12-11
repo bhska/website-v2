@@ -67,7 +67,11 @@
   },
   "overrides": [
     {
-      "includes": ["src/lib/content/**", "scripts/migrate-content.ts", "scripts/migrate-content/**", "scripts/seed-uses-and-bio.ts"],
+      "includes": [
+        "src/lib/content/**",
+        "scripts/migrate-content.ts",
+        "scripts/migrate-content/**"
+      ],
       "linter": {
         "rules": {
           "style": {

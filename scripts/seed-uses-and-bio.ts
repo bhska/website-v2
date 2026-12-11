@@ -6,13 +6,14 @@
 //     bio is empty.
 //
 // Nothing else is written or overwritten, so it is safe to run again and after admin edits.
+// It writes with revalidation off (there is no Next.js request here); a new deployment reads
+// fresh data because the content cache is keyed by deployment (src/lib/content/payload.ts).
 //
 //   bun scripts/seed-uses-and-bio.ts --dry-run   # print what would change, write nothing
 //   bun scripts/seed-uses-and-bio.ts             # seed
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { pageCopy } from '@/lib/content/local-data/site';
-import { usesItems } from '@/lib/content/local-data/uses';
+import { aboutHeroDescription, usesSeedItems as usesItems } from '@/lib/content/seed-data';
 import { withRetries } from './migrate-content/media';
 
 const dryRun = process.argv.includes('--dry-run');
@@ -40,15 +41,23 @@ const seedUsesItems = async () => {
     if (existing.has(normaliseName(item.name))) continue;
     console.log(`  ${dryRun ? 'would create' : 'create'} ${item.category}: ${item.name}`);
     if (!dryRun) {
-      await withRetries(item.name, () =>
-        payload.create({
+      // Look the item up before every attempt: an insert that committed before its connection
+      // dropped must not be inserted a second time by the retry.
+      await withRetries(item.name, async () => {
+        const { totalDocs } = await payload.count({
+          collection: 'uses-items',
+          where: { name: { equals: item.name } },
+          overrideAccess: true,
+        });
+        if (totalDocs > 0) return;
+        await payload.create({
           collection: 'uses-items',
           // The slug is generated from the name by the field's hook.
           data: { name: item.name, category: item.category, order: item.order } as never,
           overrideAccess: true,
           context: { disableRevalidate: true },
-        }),
-      );
+        });
+      });
     }
     created += 1;
   }
@@ -70,8 +79,7 @@ const seedBio = async () => {
     payload.findGlobal({ slug: 'page-copy', depth: 0, overrideAccess: true }),
   );
   const stored = about.about?.heroDescription?.trim();
-  const bio =
-    stored && stored.length <= BIO_MAX_LENGTH ? stored : pageCopy.about.heroDescription.trim();
+  const bio = stored && stored.length <= BIO_MAX_LENGTH ? stored : aboutHeroDescription.trim();
 
   console.log(`Bio: ${dryRun ? 'would set' : 'setting'} "${bio.slice(0, 60)}..."`);
   if (dryRun) return;

@@ -6,6 +6,11 @@ import type { PostSummary } from '@/lib/content/types';
 
 export const tagSlug = (tag: string): string => slugify(tag);
 
+/** The tags of a post without repeats: the CMS allows the same tag twice, or two spellings of one. */
+export const uniqueTags = (tags: string[]): string[] => [
+  ...new Map(tags.map((tag) => [tagSlug(tag), tag] as const).filter(([slug]) => slug)).values(),
+];
+
 export const tagPath = (tag: string): string => `/blog/tags/${tagSlug(tag)}`;
 
 export type TagSummary = {

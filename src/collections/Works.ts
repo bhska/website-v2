@@ -25,7 +25,14 @@ export const Works: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'client', 'year', 'highlighted', '_status', 'updatedAt'],
     livePreview: {
-      url: ({ data }) => previewURL(data?.slug ? `/work/${data.slug}` : '/work'),
+      url: ({ data }) =>
+        previewURL(
+          data?.slug
+            ? `/work/${data.slug}`
+            : data?.title
+              ? `/work?project=${encodeURIComponent(data.title)}`
+              : '/work',
+        ),
       breakpoints: livePreviewBreakpoints,
     },
   },

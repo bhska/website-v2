@@ -6,8 +6,20 @@ import { absoluteUrl } from '@/lib/seo';
 // `/rss.xml` among the paths it revalidates).
 export const dynamic = 'force-static';
 
+const isXmlChar = (code: number) =>
+  code === 0x9 ||
+  code === 0xa ||
+  code === 0xd ||
+  (code >= 0x20 && code <= 0xd7ff) ||
+  (code >= 0xe000 && code <= 0xfffd) ||
+  (code >= 0x10000 && code <= 0x10ffff);
+
+// Characters XML 1.0 forbids (most control characters, lone surrogates) would make the whole
+// feed unreadable, so they are dropped before the five special ones are escaped.
 const escapeXml = (text: string) =>
-  text
+  Array.from(text)
+    .filter((char) => isXmlChar(char.codePointAt(0) ?? 0))
+    .join('')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -26,7 +38,6 @@ export async function GET() {
 
   // A draft saved without a date has none yet; it is not published either, but skip it anyway.
   const dated = posts.filter((post) => post.publishedAt);
-  const latest = dated[0];
 
   const items = dated.map((post) => {
     const link = absoluteUrl(`/blog/${post.slug}`);
@@ -51,7 +62,8 @@ export async function GET() {
     `    <link>${absoluteUrl('/blog')}</link>`,
     `    <description>${escapeXml(copy.seoDescription || copy.heroDescription)}</description>`,
     '    <language>en</language>',
-    ...(latest ? [`    <lastBuildDate>${toRfc822(latest.publishedAt)}</lastBuildDate>`] : []),
+    // When the feed was generated, which is after every edit that regenerates it.
+    `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
     `    <atom:link href="${absoluteUrl('/rss.xml')}" rel="self" type="application/rss+xml" />`,
     ...items,
     '  </channel>',

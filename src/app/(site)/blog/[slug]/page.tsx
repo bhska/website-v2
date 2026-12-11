@@ -1,7 +1,7 @@
 import { redirectOrNotFound } from '@/lib/content/redirects';
 import { getPost, getSiteSettings, listPosts } from '@/lib/content';
 import type { PostSummary } from '@/lib/content/types';
-import { relatedPosts, tagPath, tagSlug } from '@/lib/post-tags';
+import { relatedPosts, tagPath, uniqueTags } from '@/lib/post-tags';
 import {
   absoluteUrl,
   FEED_ALTERNATES,
@@ -90,7 +90,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
 
   const [{ person, contactLinks }, allPosts] = await Promise.all([getSiteSettings(), listPosts()]);
   const related = relatedPosts(post, allPosts);
-  const tags = post.tags.filter((tag) => tagSlug(tag));
+  const tags = uniqueTags(post.tags);
 
   return (
     <>

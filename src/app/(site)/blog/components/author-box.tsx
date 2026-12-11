@@ -33,8 +33,10 @@ export const AuthorBox = ({ person, links }: AuthorBoxProps) => (
 
       {links.length > 0 && (
         <ul className="flex flex-wrap gap-2">
-          {links.map((link) => (
-            <li key={link.name}>
+          {links.map((link, index) => (
+            // Names and URLs are not unique in Site Settings, so the position is part of the key.
+            // biome-ignore lint/suspicious/noArrayIndexKey: the list is static and never reordered
+            <li key={`${index}-${link.url}`}>
               <Badge variant="outline" asChild>
                 <a
                   href={link.url}

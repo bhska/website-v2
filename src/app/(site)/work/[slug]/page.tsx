@@ -63,6 +63,9 @@ export async function generateMetadata({
   };
 }
 
+// With an odd number of images the first one spans both columns.
+const spansRow = (index: number, count: number) => index === 0 && count % 2 === 1;
+
 const Detail = ({ label, value }: { label: string; value: string | number }) => (
   <div className="flex flex-col gap-1">
     <dt className="text-muted-foreground font-mono text-xs">{label}</dt>
@@ -113,12 +116,12 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
         viewport={{ once: true }}
       >
         <article className="mx-auto flex max-w-3xl flex-col gap-4">
-          <Link href="/work" className="w-max">
-            <Button variant="outline" size="sm" className="w-fit">
+          <Button asChild variant="outline" size="sm" className="w-fit">
+            <Link href="/work">
               <ArrowLeft />
               Work
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
           <div className="flex flex-col gap-4 py-3">
             <h1 className="font-mono text-2xl font-medium sm:text-4xl">{work.title}</h1>
@@ -138,7 +141,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
               {work.images.map((image, index) => (
                 <li
                   key={image.src}
-                  className={index === 0 && work.images.length % 2 === 1 ? 'sm:col-span-2' : ''}
+                  className={spansRow(index, work.images.length) ? 'sm:col-span-2' : ''}
                 >
                   <div
                     className="relative overflow-hidden rounded-2xl border border-neutral-300/20 bg-neutral-200/40"
@@ -151,7 +154,11 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
                       media={image}
                       fill
                       className="object-contain"
-                      sizes="(max-width: 768px) 100vw, 768px"
+                      sizes={
+                        spansRow(index, work.images.length)
+                          ? '(max-width: 768px) 100vw, 768px'
+                          : '(max-width: 639px) 100vw, 384px'
+                      }
                       priority={index === 0}
                     />
                   </div>

@@ -80,12 +80,12 @@ export default async function BlogTag({ params }: { params: Promise<{ tag: strin
           viewport={{ once: true }}
         >
           <div className="flex flex-col gap-6 p-10">
-            <Link href="/blog" className="w-max">
-              <Button variant="outline" size="sm" className="w-fit">
+            <Button asChild variant="outline" size="sm" className="w-fit">
+              <Link href="/blog">
                 <ArrowLeft />
                 Posts
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Posts posts={entry.posts} thumbnail />
           </div>
         </ViewAnimation>
