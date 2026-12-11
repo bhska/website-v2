@@ -107,6 +107,8 @@ export type Person = {
   name: string;
   role: string;
   avatar: MediaRef;
+  // Short bio for the author box on posts. Empty when the owner has not written one.
+  bio?: string;
   // IANA time zone identifier, e.g. 'Asia/Jakarta'.
   location: string;
   languages: string[];
@@ -201,6 +203,16 @@ export type GalleryItem = {
   label: string;
   caption?: string;
   image: MediaRef;
+};
+
+export type UsesItem = {
+  slug: string;
+  name: string;
+  // Items with the same category are grouped on the Uses page.
+  category: string;
+  description?: string;
+  url?: string;
+  image?: MediaRef;
 };
 
 // --- Posts -------------------------------------------------------------------

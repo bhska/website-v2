@@ -4,10 +4,19 @@ import { isLoggedIn, publishedOrLoggedIn } from '@/lib/payload/access';
 import { LIMITS, yearField, orderField, urlField } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
+import { redirectOnSlugChange } from '@/lib/payload/slug-redirects';
 import { slugField } from '@/lib/payload/slug';
 
-// Shown in the work list and, when highlighted, on the home page.
-const invalidate = { tags: [CONTENT_TAGS.works], paths: ['/work', '/'] };
+// Shown in the work list, on its own page and, when highlighted, on the home page.
+const invalidate = {
+  tags: [CONTENT_TAGS.works],
+  paths: (doc: Record<string, any>) => [
+    '/work',
+    '/',
+    '/sitemap.xml',
+    ...(doc.slug ? [`/work/${doc.slug}`] : []),
+  ],
+};
 
 export const Works: CollectionConfig = {
   slug: 'works',
@@ -17,7 +26,13 @@ export const Works: CollectionConfig = {
     defaultColumns: ['title', 'client', 'year', 'highlighted', '_status', 'updatedAt'],
     livePreview: {
       url: ({ data }) =>
-        previewURL(data?.title ? `/work?project=${encodeURIComponent(data.title)}` : '/work'),
+        previewURL(
+          data?.slug
+            ? `/work/${data.slug}`
+            : data?.title
+              ? `/work?project=${encodeURIComponent(data.title)}`
+              : '/work',
+        ),
       breakpoints: livePreviewBreakpoints,
     },
   },
@@ -32,7 +47,10 @@ export const Works: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    afterChange: [revalidateCollectionChange(invalidate)],
+    afterChange: [
+      redirectOnSlugChange({ collection: 'works', basePath: '/work' }),
+      revalidateCollectionChange(invalidate),
+    ],
     afterDelete: [revalidateCollectionDelete(invalidate)],
   },
   fields: [

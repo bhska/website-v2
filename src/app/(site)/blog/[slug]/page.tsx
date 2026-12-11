@@ -1,8 +1,10 @@
 import { redirectOrNotFound } from '@/lib/content/redirects';
-import { getPost, listPosts } from '@/lib/content';
+import { getPost, getSiteSettings, listPosts } from '@/lib/content';
 import type { PostSummary } from '@/lib/content/types';
+import { relatedPosts, tagPath, uniqueTags } from '@/lib/post-tags';
 import {
   absoluteUrl,
+  FEED_ALTERNATES,
   ogImagePath,
   PERSON_ID,
   SITE_TITLE_SUFFIX,
@@ -10,6 +12,7 @@ import {
 } from '@/lib/seo';
 import { JsonLd } from '@/components/common/json-ld';
 import { formatDate } from '@/lib/date';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -19,6 +22,8 @@ import ScrollToHash from '@/components/common/scroll-to-hash';
 import { Section } from '@/components/common/section';
 import { ArrowLeft } from 'lucide-react';
 import { ViewAnimation } from '@/providers/view-animation';
+import { AuthorBox } from '../components/author-box';
+import { Posts } from '../components/posts';
 
 export async function generateStaticParams() {
   const posts = await listPosts();
@@ -53,13 +58,14 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: FEED_ALTERNATES },
     openGraph: {
       title: socialTitle,
       description,
       siteName: `${SITE_TITLE_SUFFIX}'s Portfolio`,
       type: 'article',
       publishedTime,
+      tags: post.tags,
       url: path,
       locale: LOCALES[language],
       images: [{ url: ogImage, alt: title }],
@@ -82,55 +88,85 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
     return redirectOrNotFound(`/blog/${slug}`);
   }
 
+  const [{ person, contactLinks }, allPosts] = await Promise.all([getSiteSettings(), listPosts()]);
+  const related = relatedPosts(post, allPosts);
+  const tags = uniqueTags(post.tags);
+
   return (
-    <Section className="px-2 py-8">
-      <ViewAnimation
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        delay={0.04}
-        viewport={{ once: true }}
-      >
-        <article lang={post.language} className="mx-auto flex max-w-md flex-col gap-2">
-          <JsonLd
-            data={{
-              '@context': 'https://schema.org',
-              '@type': 'BlogPosting',
-              headline: post.title,
-              datePublished: post.publishedAt,
-              dateModified: post.publishedAt,
-              description: post.summary,
-              inLanguage: post.language,
-              image: absoluteUrl(getPostImage(post)),
-              url: absoluteUrl(`/blog/${post.slug}`),
-              mainEntityOfPage: {
-                '@type': 'WebPage',
-                '@id': absoluteUrl(`/blog/${post.slug}`),
-              },
-              author: { '@id': PERSON_ID },
-            }}
-          />
+    <>
+      <Section className="px-2 py-8">
+        <ViewAnimation
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.04}
+          viewport={{ once: true }}
+        >
+          <article lang={post.language} className="mx-auto flex max-w-md flex-col gap-2">
+            <JsonLd
+              data={{
+                '@context': 'https://schema.org',
+                '@type': 'BlogPosting',
+                headline: post.title,
+                datePublished: post.publishedAt,
+                dateModified: post.publishedAt,
+                description: post.summary,
+                inLanguage: post.language,
+                image: absoluteUrl(getPostImage(post)),
+                ...(tags.length > 0 && { keywords: tags.join(', ') }),
+                url: absoluteUrl(`/blog/${post.slug}`),
+                mainEntityOfPage: {
+                  '@type': 'WebPage',
+                  '@id': absoluteUrl(`/blog/${post.slug}`),
+                },
+                author: { '@id': PERSON_ID },
+              }}
+            />
 
-          <Link href="/blog" className="w-max">
-            <Button variant="outline" size="sm" className="w-fit">
-              <ArrowLeft />
-              Posts
-            </Button>
-          </Link>
-          <div className="flex flex-col gap-3 py-3">
-            <h1 className="font-mono text-2xl font-medium sm:text-4xl">{post.title}</h1>
-            <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
-          </div>
+            <Link href="/blog" className="w-max">
+              <Button variant="outline" size="sm" className="w-fit">
+                <ArrowLeft />
+                Posts
+              </Button>
+            </Link>
+            <div className="flex flex-col gap-3 py-3">
+              <h1 className="font-mono text-2xl font-medium sm:text-4xl">{post.title}</h1>
+              <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
+              {tags.length > 0 && (
+                <ul className="flex flex-wrap gap-2" aria-label="Tags">
+                  {tags.map((tag) => (
+                    <li key={tag}>
+                      <Badge variant="outline" asChild>
+                        <Link href={tagPath(tag)}>{tag}</Link>
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            {post.body.format === 'mdx' ? (
-              <CustomMDX source={post.body.source} />
-            ) : (
-              <RichText document={post.body.document} variant="article" />
-            )}
+            <div className="flex flex-col gap-2">
+              {post.body.format === 'mdx' ? (
+                <CustomMDX source={post.body.source} />
+              ) : (
+                <RichText document={post.body.document} variant="article" />
+              )}
+            </div>
+            <AuthorBox person={person} links={contactLinks} />
+            <ScrollToHash />
+          </article>
+        </ViewAnimation>
+      </Section>
+
+      {related.posts.length > 0 && (
+        <Section>
+          <div className="flex flex-col gap-6 p-10">
+            <h2 className="font-mono text-2xl font-medium">
+              {related.sharesTags ? 'Related posts' : 'More posts'}
+            </h2>
+            <Posts posts={related.posts} />
           </div>
-          <ScrollToHash />
-        </article>
-      </ViewAnimation>
-    </Section>
+        </Section>
+      )}
+    </>
   );
 }

@@ -1009,6 +1009,10 @@ export interface SiteSetting {
     role: string;
     avatar: number | Media;
     /**
+     * A short bio, shown in the author box at the end of each post.
+     */
+    bio?: string | null;
+    /**
      * IANA time zone, for example Asia/Jakarta. Drives the local time in the footer.
      */
     location: string;
@@ -1113,6 +1117,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         lastName?: T;
         role?: T;
         avatar?: T;
+        bio?: T;
         location?: T;
         languages?: T;
       };

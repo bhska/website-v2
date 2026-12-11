@@ -40,6 +40,12 @@ export const SiteSettings: GlobalConfig = {
         { name: 'role', type: 'text', required: true, maxLength: LIMITS.name },
         { name: 'avatar', type: 'upload', relationTo: 'media', required: true },
         {
+          name: 'bio',
+          type: 'textarea',
+          maxLength: 300,
+          admin: { description: 'A short bio, shown in the author box at the end of each post.' },
+        },
+        {
           name: 'location',
           type: 'text',
           required: true,

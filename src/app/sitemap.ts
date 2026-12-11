@@ -1,9 +1,16 @@
 import type { MetadataRoute } from 'next';
-import { listPosts } from '@/lib/content';
+import { listPosts, listUsesItems, listWorks } from '@/lib/content';
+import { collectTags } from '@/lib/post-tags';
 import { routes as routesConfig, siteURL } from '@/resources';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildDate = new Date().toISOString().split('T')[0];
+
+  const [allPosts, works, usesItems] = await Promise.all([
+    listPosts(),
+    listWorks(),
+    listUsesItems(),
+  ]);
 
   const routes = Object.keys(routesConfig)
     .filter((route) => routesConfig[route])
@@ -12,13 +19,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: buildDate,
     }));
 
+  // The Uses page is listed only once it has items (until then it is noindex).
+  const uses = usesItems.length > 0 ? [{ url: `${siteURL}/uses`, lastModified: buildDate }] : [];
+
+  const workPages = works.map((work) => ({
+    url: `${siteURL}/work/${work.slug}`,
+    lastModified: buildDate,
+  }));
+
   // Oldest first, so the entry order does not depend on how the source sorts posts.
-  const posts = (await listPosts())
+  const posts = allPosts
     .toSorted((a, b) => a.publishedAt.localeCompare(b.publishedAt))
     .map((post) => ({
       url: `${siteURL}/blog/${post.slug}`,
       lastModified: post.publishedAt,
     }));
 
-  return [...routes, ...posts];
+  // A tag page changes when its newest post does. Posts arrive newest first.
+  const tags = collectTags(allPosts)
+    .toSorted((a, b) => a.slug.localeCompare(b.slug))
+    .map((tag) => ({
+      url: `${siteURL}/blog/tags/${tag.slug}`,
+      lastModified: tag.posts[0]?.publishedAt || buildDate,
+    }));
+
+  return [...routes, ...uses, ...workPages, ...posts, ...tags];
 }

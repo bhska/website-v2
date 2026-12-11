@@ -36,16 +36,16 @@ const readRedirects = unstable_cache(
         const reference = doc.to?.reference;
         const value = reference?.value;
         if (!reference || !value || typeof value !== 'object') return undefined;
-        // Posts live at /blog/<slug>. Works have no page of their own yet, only the list.
-        return reference.relationTo === 'posts' ? `/blog/${value.slug}` : '/work';
+        // Posts live at /blog/<slug>, works at /work/<slug>.
+        return reference.relationTo === 'posts' ? `/blog/${value.slug}` : `/work/${value.slug}`;
       })();
       if (target) map[normalise(doc.from)] = target;
     }
     return map;
   },
   ['content', 'redirects'],
-  // Targets hold post slugs, so renaming a post must refresh them too.
-  { tags: [CONTENT_TAGS.redirects, CONTENT_TAGS.posts] },
+  // Targets hold post and work slugs, so renaming either must refresh them too.
+  { tags: [CONTENT_TAGS.redirects, CONTENT_TAGS.posts, CONTENT_TAGS.works] },
 );
 
 /** Where `path` should redirect to, if an admin redirect exists for it. */

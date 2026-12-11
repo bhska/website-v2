@@ -2,15 +2,18 @@ import { cn } from '@/lib/utils';
 import { listPosts } from '@/lib/content';
 import Post from './post';
 import { Cross, Section } from '@/components/common/section';
+import type { PostSummary } from '@/lib/content/types';
 
 interface PostsProps {
   range?: [number] | [number, number];
   columns?: '1' | '2' | '3';
   thumbnail?: boolean;
+  // Show these posts instead of every post.
+  posts?: PostSummary[];
 }
 
-export async function Posts({ range, columns = '1', thumbnail = false }: PostsProps) {
-  const sortedBlogs = await listPosts();
+export async function Posts({ range, columns = '1', thumbnail = false, posts }: PostsProps) {
+  const sortedBlogs = posts ?? (await listPosts());
 
   const displayedBlogs = range
     ? sortedBlogs.slice(range[0] - 1, range.length === 2 ? range[1] : sortedBlogs.length)

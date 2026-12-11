@@ -8,6 +8,7 @@ import { experiences } from './local-data/experiences';
 import { galleryItems } from './local-data/gallery';
 import { navigation } from './local-data/navigation';
 import { contactLinks, pageCopy, person, siteSeo } from './local-data/site';
+import { usesItems } from './local-data/uses';
 import { works } from './local-data/works';
 import { withSlugs } from './slug';
 import type { ContentSource } from './source';
@@ -142,6 +143,14 @@ export const localSource: ContentSource = {
       slug: item.slug,
       label: item.text,
       image: { src: item.image, alt: item.text },
+    }));
+  },
+
+  async listUsesItems() {
+    return withSlugs(usesItems, (item) => item.name).map((item) => ({
+      slug: item.slug,
+      name: item.name,
+      category: item.category,
     }));
   },
 

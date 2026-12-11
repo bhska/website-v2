@@ -1,6 +1,13 @@
-# Runs scripts/migrate-content.ts on a GitHub-hosted runner (Azure, US regions), much closer
-# to Neon (us-east-1) than a laptop in Asia, where the connection stalls. Manual only.
-# Pick the branch with "Use workflow from"; the script is idempotent, so re-running is safe.
+# Runs the content scripts (and, on request, the Payload schema migrations) on a GitHub-hosted
+# runner (Azure, US regions), much closer to Neon (us-east-1) than a laptop in Asia, where the
+# connection stalls. Manual only.
+# Pick the branch with "Use workflow from"; the scripts are idempotent, so re-running is safe.
+#
+#   migrate_schema  applies pending migrations (src/migrations) first, whatever dry_run says:
+#                   the scripts read the new columns. Only additive migrations belong here.
+#   task            migrate-content: the first import (it puts file content back over the fields
+#                   it sets, so do not re-run it after editing in the admin).
+#                   seed-uses-and-bio: Uses Items and person.bio, created only where missing.
 name: Migrate content
 
 on:
@@ -10,6 +17,17 @@ on:
         description: Dry run (write nothing)
         type: boolean
         default: true
+      migrate_schema:
+        description: Apply pending schema migrations first (not a dry run, whatever dry_run says)
+        type: boolean
+        default: false
+      task:
+        description: Which content script to run
+        type: choice
+        options:
+          - migrate-content
+          - seed-uses-and-bio
+        default: migrate-content
 
 permissions:
   contents: read
@@ -51,8 +69,23 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      - name: Apply schema migrations
+        if: inputs.migrate_schema
+        run: bun run payload migrate
+        env:
+          # The direct (unpooled) connection: DDL does not go through the pooler.
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          PAYLOAD_MIGRATING: 'true'
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          S3_REGION: auto
+          SKIP_ENV_VALIDATION: '1'
       - name: Migrate
-        run: bun run migrate:content ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: bun run ${{ inputs.task == 'seed-uses-and-bio' && 'seed:uses-and-bio' || 'migrate:content' }} ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           # The direct (unpooled) connection: the script holds transactions while uploading.
           DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}

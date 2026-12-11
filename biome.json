@@ -67,7 +67,11 @@
   },
   "overrides": [
     {
-      "includes": ["src/lib/content/**", "scripts/migrate-content.ts", "scripts/migrate-content/**"],
+      "includes": [
+        "src/lib/content/**",
+        "scripts/migrate-content.ts",
+        "scripts/migrate-content/**"
+      ],
       "linter": {
         "rules": {
           "style": {

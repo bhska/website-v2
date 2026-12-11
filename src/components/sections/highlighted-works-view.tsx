@@ -79,10 +79,7 @@ export function HighlightedWorksView({
               delay={Math.min(index, 5) * 0.05}
               className="group flex cursor-pointer flex-col gap-3"
             >
-              <Link
-                href={`/work?project=${encodeURIComponent(work.title)}`}
-                className="block space-y-3"
-              >
+              <Link href={`/work/${work.slug}`} className="block space-y-3">
                 <div className="bg-muted relative aspect-video overflow-hidden border">
                   {work.images[0] ? (
                     <WorkCover media={work.images[0]} title={work.title} />
