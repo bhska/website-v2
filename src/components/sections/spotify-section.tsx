@@ -182,78 +182,63 @@ export const SpotifySection = () => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    // The first load and the 30 s poll can overlap, and responses can arrive out of order.
-    // Each now-playing request takes a number; only the newest one may update the track.
-    let latest = 0;
     let unmounted = false;
-    const isCurrent = (request: number) => !unmounted && request === latest;
 
-    const fetchData = async () => {
-      const request = ++latest;
-      try {
-        const [trackRes, topTracksRes, recentRes, artistsRes, playlistsRes] = await Promise.all([
-          fetch('/api/spotify/now-playing'),
-          fetch('/api/spotify/top-tracks'),
-          fetch('/api/spotify/recently-played'),
-          fetch('/api/spotify/top-artists'),
-          fetch('/api/spotify/playlists'),
-        ]);
-
-        // Now-playing is the one row that shows the error, so it decides the message.
-        const nowPlaying = trackRes.ok ? ((await trackRes.json()) as SpotifyTrack) : null;
-        if (isCurrent(request)) {
-          setFailed(!trackRes.ok);
-          setTrack(nowPlaying?.title ? nowPlaying : null);
-        }
-
-        if (topTracksRes.ok) {
-          const data = (await topTracksRes.json()) as SpotifyTopTrack[];
-          setTopTracks(data.filter((t) => t.albumImageUrl));
-        }
-
-        if (recentRes.ok) {
-          const data = (await recentRes.json()) as SpotifyRecentTrack[];
-          setRecentTracks(data.filter((t) => t.albumImageUrl));
-        }
-
-        if (artistsRes.ok) {
-          const data = (await artistsRes.json()) as SpotifyArtist[];
-          setTopArtists(data.filter((a) => a.imageUrl));
-        }
-
-        if (playlistsRes.ok) {
-          const data = (await playlistsRes.json()) as SpotifyPlaylist[];
-          setPlaylists(data.filter((p) => p.imageUrl));
-        }
-      } catch {
-        if (isCurrent(request)) {
-          setFailed(true);
-          setTrack(null);
-        }
-      } finally {
-        if (!unmounted) setLoading(false);
-      }
-    };
-
-    fetchData();
-
-    // Poll now playing every 30 seconds
-    const interval = setInterval(async () => {
-      const request = ++latest;
+    // Now-playing is the one row that shows the error, so it alone decides `failed`. One
+    // request at a time: a poll that fires while the previous one is still running is
+    // skipped, so a slow response is never overwritten by an older one or thrown away.
+    let inFlight = false;
+    const loadNowPlaying = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const res = await fetch('/api/spotify/now-playing');
         // On failure, do not keep showing a track that may no longer be playing.
         const data = res.ok ? ((await res.json()) as SpotifyTrack) : null;
-        if (!isCurrent(request)) return;
+        if (unmounted) return;
         setFailed(!res.ok);
         setTrack(data?.title ? data : null);
       } catch {
-        if (isCurrent(request)) {
-          setFailed(true);
-          setTrack(null);
-        }
+        if (unmounted) return;
+        setFailed(true);
+        setTrack(null);
+      } finally {
+        inFlight = false;
       }
-    }, 30000);
+    };
+
+    // The other rows fail quietly and independently: a bad response only hides its own row.
+    const loadList = async <T,>(
+      url: string,
+      keep: (item: T) => unknown,
+      set: (items: T[]) => void,
+    ) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = (await res.json()) as T[];
+        if (!unmounted) set(data.filter(keep));
+      } catch {
+        // Leave the row empty.
+      }
+    };
+
+    Promise.allSettled([
+      loadNowPlaying(),
+      loadList<SpotifyTopTrack>('/api/spotify/top-tracks', (t) => t.albumImageUrl, setTopTracks),
+      loadList<SpotifyRecentTrack>(
+        '/api/spotify/recently-played',
+        (t) => t.albumImageUrl,
+        setRecentTracks,
+      ),
+      loadList<SpotifyArtist>('/api/spotify/top-artists', (a) => a.imageUrl, setTopArtists),
+      loadList<SpotifyPlaylist>('/api/spotify/playlists', (p) => p.imageUrl, setPlaylists),
+    ]).then(() => {
+      if (!unmounted) setLoading(false);
+    });
+
+    // Poll now playing every 30 seconds
+    const interval = setInterval(loadNowPlaying, 30000);
 
     return () => {
       unmounted = true;
