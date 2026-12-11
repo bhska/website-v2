@@ -4,6 +4,7 @@ import { CmsImage } from '@/components/common/cms-image';
 import { Badge } from '@/components/ui/badge';
 import type { PostSummary } from '@/lib/content/types';
 import { formatDate } from '@/lib/date';
+import { tagPath, tagSlug } from '@/lib/post-tags';
 import Link from 'next/link';
 
 interface PostProps {
@@ -11,9 +12,15 @@ interface PostProps {
   thumbnail: boolean;
 }
 
+const MAX_TAGS = 3;
+
+// The title link covers the whole card (`after:absolute after:inset-0`), and the tag links sit
+// above it, so the card stays one click target without nesting a link in a link.
 export default function Post({ post, thumbnail }: PostProps) {
+  const tags = post.tags.filter((tag) => tagSlug(tag)).slice(0, MAX_TAGS);
+
   return (
-    <Link key={post.slug} href={`/blog/${post.slug}`} className="group flex w-full p-1">
+    <div className="group relative flex w-full p-1">
       <div className="flex w-full justify-center">
         {post.image && thumbnail && (
           <CmsImage
@@ -24,22 +31,24 @@ export default function Post({ post, thumbnail }: PostProps) {
           />
         )}
 
-        <div className="relative flex flex-1 flex-col items-center gap-2 p-3 transition-colors duration-150 group-hover:bg-neutral-200">
-          <h2 className="font-mono text-2xl font-medium">{post.title}</h2>
+        <div className="flex flex-1 flex-col items-center gap-2 p-3 transition-colors duration-150 group-hover:bg-neutral-200">
+          <h2 className="font-mono text-2xl font-medium">
+            <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
+              {post.title}
+            </Link>
+          </h2>
           <span className="text-xs">{post.publishedAt && formatDate(post.publishedAt, false)}</span>
-          {post.tags.length > 0 && (
-            <div className="flex gap-2">
-              {post.tags.map((tag, index) =>
-                index < 3 ? (
-                  <Badge key={tag} variant="outline">
-                    {tag}
-                  </Badge>
-                ) : null,
-              )}
+          {tags.length > 0 && (
+            <div className="relative z-10 flex gap-2">
+              {tags.map((tag) => (
+                <Badge key={tag} variant="outline" asChild>
+                  <Link href={tagPath(tag)}>{tag}</Link>
+                </Badge>
+              ))}
             </div>
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

@@ -21,6 +21,10 @@ export const truncateDescription = (text: string) => {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[.,;:\s]+$/, '')}…`;
 };
 
+// The RSS feed, advertised on every page as <link rel="alternate">. A page that sets `alternates`
+// (for its canonical URL) replaces the layout's, so pages spread this in too.
+export const FEED_ALTERNATES = { 'application/rss+xml': '/rss.xml' } as const;
+
 // Relative path, resolved against `metadataBase` by Next.
 export const ogImagePath = (title?: string) =>
   title ? `/api/og?title=${encodeURIComponent(title)}` : '/api/og';
@@ -49,7 +53,7 @@ export const pageMetadata = ({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: FEED_ALTERNATES },
     openGraph: {
       title: fullTitle,
       description,

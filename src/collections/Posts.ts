@@ -6,13 +6,16 @@ import { LIMITS } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
 import { slugField } from '@/lib/payload/slug';
+import { tagPath } from '@/lib/post-tags';
 
 const invalidate = {
   tags: [CONTENT_TAGS.posts],
   paths: (doc: Record<string, any>) => [
     '/blog',
     '/sitemap.xml',
+    '/rss.xml',
     ...(doc.slug ? [`/blog/${doc.slug}`] : []),
+    ...((doc.tags ?? []) as string[]).map(tagPath).filter((path) => !path.endsWith('/')),
   ],
 };
 
