@@ -6,8 +6,16 @@ import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
 import { slugField } from '@/lib/payload/slug';
 
-// Shown in the work list and, when highlighted, on the home page.
-const invalidate = { tags: [CONTENT_TAGS.works], paths: ['/work', '/'] };
+// Shown in the work list, on its own page and, when highlighted, on the home page.
+const invalidate = {
+  tags: [CONTENT_TAGS.works],
+  paths: (doc: Record<string, any>) => [
+    '/work',
+    '/',
+    '/sitemap.xml',
+    ...(doc.slug ? [`/work/${doc.slug}`] : []),
+  ],
+};
 
 export const Works: CollectionConfig = {
   slug: 'works',
@@ -16,8 +24,7 @@ export const Works: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'client', 'year', 'highlighted', '_status', 'updatedAt'],
     livePreview: {
-      url: ({ data }) =>
-        previewURL(data?.title ? `/work?project=${encodeURIComponent(data.title)}` : '/work'),
+      url: ({ data }) => previewURL(data?.slug ? `/work/${data.slug}` : '/work'),
       breakpoints: livePreviewBreakpoints,
     },
   },

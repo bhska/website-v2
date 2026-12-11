@@ -4,6 +4,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { CmsImage } from '@/components/common/cms-image';
 import type { Work } from '@/lib/content/types';
+import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import {
   Carousel,
@@ -17,7 +18,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { useReducedMotion } from 'motion/react';
 
 interface WorkCardProps {
-  data: Pick<Work, 'images' | 'techStack' | 'url'>;
+  data: Pick<Work, 'slug' | 'images' | 'techStack'>;
 }
 
 interface ImageDimension {
@@ -36,7 +37,7 @@ const isPortraitRatio = (width: number, height: number): boolean => {
   return ratio >= PORTRAIT_MIN_RATIO && ratio < PORTRAIT_MAX_RATIO;
 };
 
-const WorkCard: React.FC<WorkCardProps> = ({ data: { images, techStack, url } }) => {
+const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, images, techStack } }) => {
   const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState<Record<string, ImageDimension>>({});
@@ -172,16 +173,9 @@ const WorkCard: React.FC<WorkCardProps> = ({ data: { images, techStack, url } })
         ))}
       </div>
 
-      {url && (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 inline-block text-blue-500 hover:underline"
-        >
-          Visit Project
-        </a>
-      )}
+      <Link href={`/work/${slug}`} className="mt-2 inline-block text-blue-500 hover:underline">
+        View project
+      </Link>
     </div>
   );
 };

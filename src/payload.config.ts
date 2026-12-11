@@ -140,7 +140,7 @@ export default buildConfig({
       generateURL: ({ doc, collectionConfig }) =>
         collectionConfig?.slug === 'posts'
           ? `${siteURL}/blog/${doc?.slug ?? ''}`
-          : `${siteURL}/work`,
+          : `${siteURL}/work/${doc?.slug ?? ''}`,
     }),
     // The redirects collection. Next.js reads it through src/lib/content/redirects.ts, which is
     // cached under the `redirects` tag that these hooks invalidate.

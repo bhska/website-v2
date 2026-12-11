@@ -36,8 +36,8 @@ const readRedirects = unstable_cache(
         const reference = doc.to?.reference;
         const value = reference?.value;
         if (!reference || !value || typeof value !== 'object') return undefined;
-        // Posts live at /blog/<slug>. Works have no page of their own yet, only the list.
-        return reference.relationTo === 'posts' ? `/blog/${value.slug}` : '/work';
+        // Posts live at /blog/<slug>, works at /work/<slug>.
+        return reference.relationTo === 'posts' ? `/blog/${value.slug}` : `/work/${value.slug}`;
       })();
       if (target) map[normalise(doc.from)] = target;
     }
