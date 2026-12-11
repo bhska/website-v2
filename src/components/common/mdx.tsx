@@ -1,9 +1,8 @@
 import { MDXRemote, type MDXRemoteProps } from 'next-mdx-remote/rsc';
 import Image, { type ImageProps } from 'next/image';
-import Link, { type LinkProps } from 'next/link';
 import type React from 'react';
-import type { ReactNode } from 'react';
 import { CodeBlock } from './code-block';
+import { CustomLink } from './custom-link';
 
 type TableProps = {
   data: {
@@ -34,35 +33,6 @@ function Table({ data }: TableProps) {
       </thead>
       <tbody>{rows}</tbody>
     </table>
-  );
-}
-
-type CustomLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement & LinkProps> & {
-  href: string;
-  children: ReactNode;
-};
-
-function CustomLink({ href, children, ...props }: CustomLinkProps) {
-  if (href.startsWith('/')) {
-    return (
-      <Link href={href} {...props}>
-        {children}
-      </Link>
-    );
-  }
-
-  if (href.startsWith('#')) {
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  }
-
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
-      {children}
-    </a>
   );
 }
 

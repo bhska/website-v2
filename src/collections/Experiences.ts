@@ -53,6 +53,15 @@ export const Experiences: CollectionConfig = {
       ],
     },
     {
+      name: 'periodLabel',
+      type: 'text',
+      maxLength: 60,
+      admin: {
+        description:
+          'Optional. Replaces the period shown on the site, for example "2024 - Present". Leave empty to show the start and end dates.',
+      },
+    },
+    {
       name: 'status',
       type: 'select',
       hasMany: true,

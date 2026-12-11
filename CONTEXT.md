@@ -1,6 +1,6 @@
 # bhsk.dev
 
-The personal portfolio and blog of Azra Muhammad Bhaskarogra. A single owner edits all content. Content is file-backed today, read only through the `src/lib/content` seam (see `docs/adr/0003`); an embedded CMS is being introduced behind it (see `docs/adr/0001`).
+The personal portfolio and blog of Azra Muhammad Bhaskarogra. A single owner edits all content. Content lives in an embedded CMS (see `docs/adr/0001`) and is read only through the `src/lib/content` seam (see `docs/adr/0003`).
 
 ## Content
 
@@ -61,4 +61,4 @@ The stable URL segment of a Post or Work. Changing it leaves a redirect from the
 _Avoid_: Permalink, handle
 
 **Live Preview**:
-The admin view that shows the public page of a Post or Work beside its form at mobile and desktop widths. Until the site reads from the CMS (phase 3) it shows the published content, not the unsaved draft.
+The admin view that shows the public page of a Post or Work beside its form at mobile and desktop widths. It shows the unsaved draft: the iframe goes through `/api/draft`, which turns on Next.js draft mode for the signed-in owner, and the page refreshes when the editor saves or autosaves.

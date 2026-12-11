@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { CONTENT_TAGS } from '@/lib/content/tags';
 import { isLoggedIn, publishedOrLoggedIn } from '@/lib/payload/access';
+import { postBodyEditor } from '@/lib/payload/editor';
 import { LIMITS } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
@@ -85,7 +86,7 @@ export const Posts: CollectionConfig = {
       relationTo: 'media',
       admin: { description: 'Thumbnail on the blog list and the share image.' },
     },
-    { name: 'body', type: 'richText', required: true },
+    { name: 'body', type: 'richText', required: true, editor: postBodyEditor },
     slugField({ collection: 'posts', from: 'title' }),
   ],
 };

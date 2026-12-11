@@ -48,5 +48,19 @@ export const Media: CollectionConfig = {
       maxLength: 200,
       admin: { description: 'Describe the image for screen readers and search engines.' },
     },
+    {
+      // Set by scripts/migrate-content.ts to the URL the image was imported from, so a re-run
+      // reuses this record instead of uploading the file again. Not editable from the admin.
+      name: 'sourceUrl',
+      type: 'text',
+      unique: true,
+      index: true,
+      access: { create: () => false, update: () => false },
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'Where the image was imported from. Set by the content migration.',
+      },
+    },
   ],
 };

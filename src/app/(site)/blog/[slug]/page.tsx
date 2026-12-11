@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirectOrNotFound } from '@/lib/content/redirects';
 import { getPost, listPosts } from '@/lib/content';
 import type { PostSummary } from '@/lib/content/types';
 import {
@@ -78,7 +78,8 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
   const post = await getPost(slug);
 
   if (!post) {
-    notFound();
+    // An unknown slug may have a redirect created in the admin, for example after a rename.
+    return redirectOrNotFound(`/blog/${slug}`);
   }
 
   return (
@@ -124,7 +125,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
             {post.body.format === 'mdx' ? (
               <CustomMDX source={post.body.source} />
             ) : (
-              <RichText document={post.body.document} />
+              <RichText document={post.body.document} variant="article" />
             )}
           </div>
           <ScrollToHash />
