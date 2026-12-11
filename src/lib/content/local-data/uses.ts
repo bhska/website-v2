@@ -33,12 +33,17 @@ const CATEGORY_OF: Record<string, Category> = {
   AntDesign: 'Frameworks',
   Motion: 'Frameworks',
   WordPress: 'Frameworks',
+  'Node.js': 'Frameworks',
+  Express: 'Frameworks',
   'Bricks Editor': 'Frameworks',
 
   Supabase: 'Databases',
   Firebase: 'Databases',
   RealtimeDB: 'Databases',
   Airtable: 'Databases',
+  PostgreSQL: 'Databases',
+  DrizzleORM: 'Databases',
+  PrismaORM: 'Databases',
 
   Figma: 'Tools',
   Vercel: 'Tools',
@@ -46,11 +51,16 @@ const CATEGORY_OF: Record<string, Category> = {
   OpenAI: 'Tools',
   Stripe: 'Tools',
   'Cloud Functions': 'Tools',
+  Chatwoot: 'Tools',
+  'WhatsApp Business API': 'Tools',
 
   'Ardupilot & PX4': 'Drones',
   MissionPlanner: 'Drones',
   Pixhawk: 'Drones',
 };
+
+// Entries in a tech stack that describe the work rather than name a technology.
+const NOT_A_TECHNOLOGY = new Set(['Custom Modifications']);
 
 // A technology with no entry above is a tool.
 const categoryOf = (name: string): Category => CATEGORY_OF[name] ?? 'Tools';
@@ -60,7 +70,7 @@ const distinctTechNames = (): string[] => {
   for (const work of works) {
     for (const raw of work.techStack ?? []) {
       const name = normaliseTechName(raw);
-      if (name) names.add(name);
+      if (name && !NOT_A_TECHNOLOGY.has(name)) names.add(name);
     }
   }
   return [...names];
