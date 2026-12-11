@@ -180,10 +180,10 @@ jobs:
           failed=0
           for key in $keys; do
             [ "$key" = "None" ] && continue
-            # Only ever delete files this workflow made, and take their age from the stamp in
-            # the name (neon-YYYY-MM-DDTHHMMZ.dump.age), compared here as epoch seconds. A plain `.dump`
-            # (never produced by this workflow, which always encrypts) is matched too, as a safety
-            # net: a plaintext dump must not outlive the retention period in a public bucket.
+            # Only delete backups by their name (neon-YYYY-MM-DDTHHMMZ.dump.age), taking their
+            # age from the stamp in it, compared here as epoch seconds. A plaintext `.dump` with
+            # the same name is matched too. This workflow never writes one, but if one ever
+            # lands in this public bucket it must not outlive the retention period.
             if [[ ! "$key" =~ $pattern ]]; then
               echo "Skipping unexpected key $key"
               continue

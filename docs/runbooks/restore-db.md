@@ -63,10 +63,15 @@ The reverse (files that no media record points at) is harmless.
 When the restore is checked, delete the decrypted dump and the downloaded copy from your laptop:
 
 ```sh
-shred -u restore.dump restore.dump.age 2>/dev/null || rm -f restore.dump restore.dump.age
+# macOS has no `shred`; its `rm -P` overwrites before deleting. Linux uses `shred -u`.
+if command -v shred >/dev/null; then
+  shred -u restore.dump restore.dump.age
+else
+  rm -P restore.dump restore.dump.age
+fi
 ```
 
-(`shred` is not available on macOS; `rm -P` overwrites before deleting there.)
+On an SSD neither overwrite is a guarantee, so the encrypted disk (FileVault) is what really protects a leftover copy.
 
 ## Check what the public domain serves
 

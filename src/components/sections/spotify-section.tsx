@@ -182,7 +182,14 @@ export const SpotifySection = () => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    // The first load and the 30 s poll can overlap, and responses can arrive out of order.
+    // Each now-playing request takes a number; only the newest one may update the track.
+    let latest = 0;
+    let unmounted = false;
+    const isCurrent = (request: number) => !unmounted && request === latest;
+
     const fetchData = async () => {
+      const request = ++latest;
       try {
         const [trackRes, topTracksRes, recentRes, artistsRes, playlistsRes] = await Promise.all([
           fetch('/api/spotify/now-playing'),
@@ -193,11 +200,10 @@ export const SpotifySection = () => {
         ]);
 
         // Now-playing is the one row that shows the error, so it decides the message.
-        setFailed(!trackRes.ok);
-        setTrack(null);
-        if (trackRes.ok) {
-          const data = (await trackRes.json()) as SpotifyTrack;
-          if (data.title) setTrack(data);
+        const nowPlaying = trackRes.ok ? ((await trackRes.json()) as SpotifyTrack) : null;
+        if (isCurrent(request)) {
+          setFailed(!trackRes.ok);
+          setTrack(nowPlaying?.title ? nowPlaying : null);
         }
 
         if (topTracksRes.ok) {
@@ -220,9 +226,12 @@ export const SpotifySection = () => {
           setPlaylists(data.filter((p) => p.imageUrl));
         }
       } catch {
-        setFailed(true);
+        if (isCurrent(request)) {
+          setFailed(true);
+          setTrack(null);
+        }
       } finally {
-        setLoading(false);
+        if (!unmounted) setLoading(false);
       }
     };
 
@@ -230,23 +239,26 @@ export const SpotifySection = () => {
 
     // Poll now playing every 30 seconds
     const interval = setInterval(async () => {
+      const request = ++latest;
       try {
         const res = await fetch('/api/spotify/now-playing');
+        // On failure, do not keep showing a track that may no longer be playing.
+        const data = res.ok ? ((await res.json()) as SpotifyTrack) : null;
+        if (!isCurrent(request)) return;
         setFailed(!res.ok);
-        if (res.ok) {
-          const data = (await res.json()) as SpotifyTrack;
-          setTrack(data.title ? data : null);
-        } else {
-          // Do not keep showing a track that may no longer be playing.
+        setTrack(data?.title ? data : null);
+      } catch {
+        if (isCurrent(request)) {
+          setFailed(true);
           setTrack(null);
         }
-      } catch {
-        setFailed(true);
-        setTrack(null);
       }
     }, 30000);
 
-    return () => clearInterval(interval);
+    return () => {
+      unmounted = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return (
