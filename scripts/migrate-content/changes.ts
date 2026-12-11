@@ -1,6 +1,8 @@
 // A log of every edit the migration makes to the source content while importing it. It becomes
 // scripts/migration-report.md, so the owner can review what was "tidied" and revert anything.
 
+import { TECH_NAMES } from '@/lib/content/local-data/tech-names';
+
 export type Change = {
   // Group in the report, for example 'Tech stack names'.
   rule: string;
@@ -31,13 +33,6 @@ export class ChangeLog {
 // Trims and collapses runs of whitespace.
 export const tidyText = (log: ChangeLog, scope: string, value: string): string =>
   log.record('Whitespace trimmed or collapsed', scope, value, value.replace(/\s+/g, ' ').trim());
-
-// Same name, different spelling. Each key is the spelling found in the content.
-const TECH_NAMES: Record<string, string> = {
-  Nextjs: 'Next.js',
-  Typescript: 'TypeScript',
-  Javascript: 'JavaScript',
-};
 
 export const tidyTechStack = (log: ChangeLog, scope: string, stack: string[]): string[] => {
   const result: string[] = [];
