@@ -5,6 +5,7 @@ import { postBodyEditor } from '@/lib/payload/editor';
 import { LIMITS } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
+import { redirectOnSlugChange } from '@/lib/payload/slug-redirects';
 import { slugField } from '@/lib/payload/slug';
 import { tagPath } from '@/lib/post-tags';
 
@@ -42,7 +43,10 @@ export const Posts: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    afterChange: [revalidateCollectionChange(invalidate)],
+    afterChange: [
+      redirectOnSlugChange({ collection: 'posts', basePath: '/blog' }),
+      revalidateCollectionChange(invalidate),
+    ],
     afterDelete: [revalidateCollectionDelete(invalidate)],
   },
   fields: [

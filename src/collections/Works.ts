@@ -4,6 +4,7 @@ import { isLoggedIn, publishedOrLoggedIn } from '@/lib/payload/access';
 import { LIMITS, yearField, orderField, urlField } from '@/lib/payload/fields';
 import { livePreviewBreakpoints, previewURL } from '@/lib/payload/preview';
 import { revalidateCollectionChange, revalidateCollectionDelete } from '@/lib/payload/revalidate';
+import { redirectOnSlugChange } from '@/lib/payload/slug-redirects';
 import { slugField } from '@/lib/payload/slug';
 
 // Shown in the work list, on its own page and, when highlighted, on the home page.
@@ -39,7 +40,10 @@ export const Works: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    afterChange: [revalidateCollectionChange(invalidate)],
+    afterChange: [
+      redirectOnSlugChange({ collection: 'works', basePath: '/work' }),
+      revalidateCollectionChange(invalidate),
+    ],
     afterDelete: [revalidateCollectionDelete(invalidate)],
   },
   fields: [
