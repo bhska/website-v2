@@ -58,6 +58,16 @@ A dump holds the media records, not the files. Restoring an older dump can bring
 
 The reverse (files that no media record points at) is harmless.
 
+## Clean up
+
+When the restore is checked, delete the decrypted dump and the downloaded copy from your laptop:
+
+```sh
+shred -u restore.dump restore.dump.age 2>/dev/null || rm -f restore.dump restore.dump.age
+```
+
+(`shred` is not available on macOS; `rm -P` overwrites before deleting there.)
+
 ## Check what the public domain serves
 
 Backups are encrypted, so a public URL does not expose their contents. It is still better that `backups/` cannot be fetched at all, and the check is cheap. Use a real key, not a guessed one:

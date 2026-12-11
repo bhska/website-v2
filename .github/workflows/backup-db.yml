@@ -176,12 +176,14 @@ jobs:
             echo "::error::Listing $BACKUP_PREFIX in R2 failed"
             exit 1
           }
-          pattern="^${BACKUP_PREFIX}neon-([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})([0-9]{2})Z\.dump\.age$"
+          pattern="^${BACKUP_PREFIX}neon-([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})([0-9]{2})Z\.dump(\.age)?$"
           failed=0
           for key in $keys; do
             [ "$key" = "None" ] && continue
             # Only ever delete files this workflow made, and take their age from the stamp in
-            # the name (neon-YYYY-MM-DDTHHMMZ.dump.age), compared here as epoch seconds.
+            # the name (neon-YYYY-MM-DDTHHMMZ.dump.age), compared here as epoch seconds. A plain `.dump`
+            # (never produced by this workflow, which always encrypts) is matched too, as a safety
+            # net: a plaintext dump must not outlive the retention period in a public bucket.
             if [[ ! "$key" =~ $pattern ]]; then
               echo "Skipping unexpected key $key"
               continue

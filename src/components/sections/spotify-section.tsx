@@ -194,6 +194,7 @@ export const SpotifySection = () => {
 
         // Now-playing is the one row that shows the error, so it decides the message.
         setFailed(!trackRes.ok);
+        setTrack(null);
         if (trackRes.ok) {
           const data = (await trackRes.json()) as SpotifyTrack;
           if (data.title) setTrack(data);
@@ -235,9 +236,13 @@ export const SpotifySection = () => {
         if (res.ok) {
           const data = (await res.json()) as SpotifyTrack;
           setTrack(data.title ? data : null);
+        } else {
+          // Do not keep showing a track that may no longer be playing.
+          setTrack(null);
         }
       } catch {
         setFailed(true);
+        setTrack(null);
       }
     }, 30000);
 
