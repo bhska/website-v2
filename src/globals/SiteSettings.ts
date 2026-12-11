@@ -72,7 +72,7 @@ export const SiteSettings: GlobalConfig = {
       labels: { singular: 'Contact link', plural: 'Contact links' },
       admin: { initCollapsed: true },
       fields: [
-        { name: 'name', type: 'text', required: true, maxLength: LIMITS.label },
+        { name: 'name', type: 'text', required: true, maxLength: LIMITS.contactLabel },
         {
           name: 'icon',
           type: 'text',
@@ -86,11 +86,11 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'navigation',
       type: 'array',
-      maxRows: 10,
+      maxRows: 6,
       labels: { singular: 'Navigation link', plural: 'Navigation links' },
       admin: { initCollapsed: true },
       fields: [
-        { name: 'label', type: 'text', required: true, maxLength: LIMITS.label },
+        { name: 'label', type: 'text', required: true, maxLength: LIMITS.navLabel },
         {
           name: 'href',
           type: 'text',

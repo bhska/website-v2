@@ -85,7 +85,16 @@ export const Posts: CollectionConfig = {
         ],
       },
     },
-    { name: 'tags', type: 'text', hasMany: true, maxRows: 8, admin: { position: 'sidebar' } },
+    {
+      name: 'tags',
+      type: 'text',
+      hasMany: true,
+      required: true,
+      minRows: 1,
+      maxRows: 3,
+      maxLength: LIMITS.tag,
+      admin: { position: 'sidebar', description: '1 to 3 tags, each up to 16 characters.' },
+    },
     {
       name: 'image',
       label: 'Cover image',

@@ -25,7 +25,7 @@ export const GalleryItems: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
-      maxLength: LIMITS.label,
+      maxLength: LIMITS.shortLabel,
       admin: { description: 'Short label. This is what the home page 3D gallery shows.' },
     },
     {

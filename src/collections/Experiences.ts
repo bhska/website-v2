@@ -65,6 +65,9 @@ export const Experiences: CollectionConfig = {
       name: 'status',
       type: 'select',
       hasMany: true,
+      // Selects have no `maxRows`. The database enum still rejects unknown values.
+      validate: (value: string | string[] | null | undefined) =>
+        !Array.isArray(value) || value.length <= 3 || 'Choose at most 3 badges.',
       options: [
         { label: 'Remote', value: 'remote' },
         { label: 'Hybrid', value: 'hybrid' },

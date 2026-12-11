@@ -163,7 +163,10 @@ export interface Post {
    * Filled with today when the post is first published.
    */
   publishedAt: string;
-  tags?: string[] | null;
+  /**
+   * 1 to 3 tags, each up to 16 characters.
+   */
+  tags: string[];
   /**
    * Thumbnail on the blog list and the share image.
    */
@@ -274,11 +277,11 @@ export interface Work {
    */
   participation?: string | null;
   /**
-   * One entry per technology.
+   * One entry per technology, up to 8.
    */
   techStack?: string[] | null;
   /**
-   * Screenshots, in display order.
+   * Screenshots, in display order, up to 8.
    */
   images?: (number | Media)[] | null;
   url?: string | null;
