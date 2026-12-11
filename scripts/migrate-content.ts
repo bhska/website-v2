@@ -596,7 +596,7 @@ const main = async () => {
     `Importing ${media.sources.length} images (${dryRun ? 'checking they can be read' : 'uploading to R2'})...`,
   );
   await media.run((done, total) => {
-    if (done % 20 === 0 || done === total) console.log(`  images ${done}/${total}`);
+    if (done % 5 === 0 || done === total) console.log(`  images ${done}/${total}`);
   });
   const mediaSummary = media.summary;
   // Dry run: images that would be created have no id yet; any number does for comparing.

@@ -5,7 +5,7 @@ import type { Payload } from 'payload';
 // Turns every image URL the content points at into a Media document. A Media is identified by
 // its `sourceUrl`, so a second run finds the records of the first and uploads nothing.
 
-const CONCURRENCY = 4;
+const CONCURRENCY = Number(process.env.MIGRATE_CONCURRENCY ?? 1);
 const ATTEMPTS = 3;
 const FETCH_TIMEOUT_MS = 30_000;
 const PUBLIC_DIR = path.join(process.cwd(), 'public');

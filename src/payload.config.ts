@@ -76,7 +76,16 @@ export default buildConfig({
   globals: [SiteSettings, PageCopy],
   editor: lexicalEditor(),
   db: postgresAdapter({
-    pool: { connectionString, max: 5 },
+    // Fail fast instead of hanging: a cold Neon compute can take ~15s to wake, and an idle
+    // connection dropped by the network is otherwise never noticed by node-postgres.
+    pool: {
+      connectionString,
+      max: 5,
+      connectionTimeoutMillis: 30_000,
+      idleTimeoutMillis: 10_000,
+      keepAlive: true,
+      query_timeout: 60_000,
+    },
     migrationDir: path.resolve(dirname, 'migrations'),
     // The schema changes through migrations (src/migrations) in every environment, so the
     // Neon database is never altered by a dev server. Opt in with PAYLOAD_DB_PUSH=true
