@@ -40,6 +40,7 @@ export const listExperiences = cache(async () => (await getSource()).listExperie
 export const listAwards = cache(async () => (await getSource()).listAwards());
 export const listCertificates = cache(async () => (await getSource()).listCertificates());
 export const listGalleryItems = cache(async () => (await getSource()).listGalleryItems());
+export const listUsesItems = cache(async () => (await getSource()).listUsesItems());
 export const listPosts = cache(async () => (await getSource()).listPosts());
 export const getPost = cache(async (slug: string) => (await getSource()).getPost(slug));
 

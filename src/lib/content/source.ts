@@ -8,6 +8,7 @@ import type {
   Post,
   PostSummary,
   SiteSettings,
+  UsesItem,
   Work,
 } from './types';
 
@@ -24,6 +25,7 @@ export interface ContentSource {
   listAwards(): Promise<Award[]>;
   listCertificates(): Promise<Certificate[]>;
   listGalleryItems(): Promise<GalleryItem[]>;
+  listUsesItems(): Promise<UsesItem[]>;
   listPosts(): Promise<PostSummary[]>;
   getPost(slug: string): Promise<Post | null>;
 }

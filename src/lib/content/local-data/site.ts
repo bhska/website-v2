@@ -4,6 +4,8 @@ const firstName = 'Azra';
 const lastName = 'Muhammad Bhaskarogra';
 const name = `${firstName} ${lastName}`;
 const role = 'Software Engineer';
+const aboutDescription =
+  'A curated assemblage of reflections, annotations, and musings chronicling my odyssey through an existence richly embroidered with technological fascination, robotic pursuits, athletic diversions, and interface artistry.';
 
 export const person = {
   firstName,
@@ -11,6 +13,7 @@ export const person = {
   name,
   role,
   avatar: '/images/me-square.webp',
+  bio: aboutDescription,
   location: 'Asia/Jakarta', // Expecting the IANA time zone identifier, e.g., 'Europe/Vienna'
   languages: ['English', 'Bahasa'], // Leave the array empty if you don't want to display languages
 };
@@ -63,8 +66,7 @@ export const pageCopy = {
   },
   about: {
     heroTitle: 'About Me',
-    heroDescription:
-      'A curated assemblage of reflections, annotations, and musings chronicling my odyssey through an existence richly embroidered with technological fascination, robotic pursuits, athletic diversions, and interface artistry.',
+    heroDescription: aboutDescription,
     seoTitle: 'About',
     seoDescription:
       'Meet Azra Muhammad Bhaskarogra, a software engineer from Indonesia: his awards, achievements and journey through software, robotics and design.',

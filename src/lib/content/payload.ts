@@ -8,6 +8,7 @@ import type {
   Experience as ExperienceDoc,
   GalleryItem as GalleryItemDoc,
   Post as PostDoc,
+  UsesItem as UsesItemDoc,
   Work as WorkDoc,
 } from '@/payload-types';
 import { toMediaRef, toRichTextDocument } from './lexical';
@@ -24,6 +25,7 @@ import type {
   Post,
   PostSummary,
   SiteSettings,
+  UsesItem,
   Work,
 } from './types';
 
@@ -116,6 +118,15 @@ const toGalleryItem = (doc: GalleryItemDoc): GalleryItem => ({
   image: requireMedia(doc.image, `Gallery item "${doc.title}"`),
 });
 
+const toUsesItem = (doc: UsesItemDoc): UsesItem => ({
+  slug: doc.slug,
+  name: doc.name,
+  category: doc.category,
+  description: doc.description || undefined,
+  url: doc.url || undefined,
+  image: toMediaRef(doc.image),
+});
+
 const toPostSummary = (doc: PostDoc): PostSummary => ({
   slug: doc.slug,
   title: doc.title,
@@ -143,7 +154,14 @@ const buildReaders = (draft: boolean) => {
   const read = { depth: DEPTH, overrideAccess: draft } as const;
 
   const find = async <T>(
-    collection: 'works' | 'experiences' | 'awards' | 'certificates' | 'gallery-items' | 'posts',
+    collection:
+      | 'works'
+      | 'experiences'
+      | 'awards'
+      | 'certificates'
+      | 'gallery-items'
+      | 'uses-items'
+      | 'posts',
     options: { sort: string; where?: Record<string, unknown>; limit?: number },
   ): Promise<T[]> => {
     const payload = await getPayload({ config });
@@ -171,6 +189,7 @@ const buildReaders = (draft: boolean) => {
           name: `${person.firstName} ${person.lastName}`,
           role: person.role,
           avatar: requireMedia(person.avatar, 'Site Settings avatar'),
+          bio: person.bio?.trim() || undefined,
           location: person.location,
           languages: person.languages ?? [],
         },
@@ -205,6 +224,10 @@ const buildReaders = (draft: boolean) => {
 
     async galleryItems(): Promise<GalleryItem[]> {
       return (await find<GalleryItemDoc>('gallery-items', { sort: 'order' })).map(toGalleryItem);
+    },
+
+    async usesItems(): Promise<UsesItem[]> {
+      return (await find<UsesItemDoc>('uses-items', { sort: 'order' })).map(toUsesItem);
     },
 
     async posts(): Promise<PostSummary[]> {
@@ -249,6 +272,7 @@ export const payloadSource: ContentSource = {
   listAwards: cached('awards', CONTENT_TAGS.awards, published.awards),
   listCertificates: cached('certificates', CONTENT_TAGS.certificates, published.certificates),
   listGalleryItems: cached('gallery-items', CONTENT_TAGS.galleryItems, published.galleryItems),
+  listUsesItems: cached('uses-items', CONTENT_TAGS.usesItems, published.usesItems),
   listPosts: cached('posts', CONTENT_TAGS.posts, published.posts),
   getPost: cached('post', CONTENT_TAGS.posts, published.post),
 };
@@ -269,6 +293,7 @@ export const payloadDraftSource: ContentSource = {
   listAwards: draftReaders.awards,
   listCertificates: draftReaders.certificates,
   listGalleryItems: draftReaders.galleryItems,
+  listUsesItems: draftReaders.usesItems,
   listPosts: draftReaders.posts,
   getPost: draftReaders.post,
 };
