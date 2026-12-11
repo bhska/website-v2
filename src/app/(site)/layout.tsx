@@ -7,11 +7,11 @@ import { JsonLd } from '@/components/common/json-ld';
 import { LivePreviewRefresh } from '@/components/common/live-preview-refresh';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
-import { getSiteSettings, isPreview } from '@/lib/content';
-import type { SiteSettings } from '@/lib/content/types';
+import { getSiteSettings, isPreview, listUsesItems } from '@/lib/content';
+import type { NavigationLink, SiteSettings } from '@/lib/content/types';
 import { getServerURL } from '@/lib/payload/server-url';
 import { siteURL } from '@/resources';
-import { absoluteUrl, PERSON_ID, SITE_TITLE_SUFFIX } from '@/lib/seo';
+import { absoluteUrl, FEED_ALTERNATES, PERSON_ID, SITE_TITLE_SUFFIX } from '@/lib/seo';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import { OpenObserveRum } from '@/providers/openobserve-rum';
@@ -41,6 +41,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       template: `%s · ${SITE_TITLE_SUFFIX}`,
     },
     description: seo.description,
+    alternates: { types: FEED_ALTERNATES },
     openGraph: {
       title: seo.title,
       description: seo.description,
@@ -81,13 +82,27 @@ const buildSiteJsonLd = ({ person, contactLinks }: SiteSettings) => ({
   ],
 });
 
+// The Uses page is linked only once it has items, so the menu never points at an empty page.
+// It goes before Contact, which stays last. An editor can still add the link in Site Settings.
+const withUsesLink = (navigation: NavigationLink[], hasItems: boolean): NavigationLink[] => {
+  if (!hasItems || navigation.some((link) => link.href === '/uses')) return navigation;
+  const uses = { href: '/uses', label: 'Uses' };
+  const contact = navigation.findIndex((link) => link.href === '/contact');
+  return contact < 0
+    ? [...navigation, uses]
+    : [...navigation.slice(0, contact), uses, ...navigation.slice(contact)];
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getSiteSettings();
-  const draft = await isPreview();
+  const [settings, usesItems, draft] = await Promise.all([
+    getSiteSettings(),
+    listUsesItems(),
+    isPreview(),
+  ]);
 
   return (
     <html
@@ -99,7 +114,7 @@ export default async function RootLayout({
     >
       <body className="bg-backdrop flex min-h-dvh flex-col overflow-x-hidden font-sans antialiased">
         <JsonLd data={buildSiteJsonLd(settings)} />
-        <Header navigation={settings.navigation} />
+        <Header navigation={withUsesLink(settings.navigation, usesItems.length > 0)} />
         <div className="bg-backdrop/90 fixed top-0 right-0 left-0 z-40 mx-auto h-[53px] border-b sm:h-[73px]" />
         <div className="h-[53px] sm:h-[73px]" />
         <main className="flex flex-1 flex-col divide-y sm:border-b">
