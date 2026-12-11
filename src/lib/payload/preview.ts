@@ -10,9 +10,15 @@ export const livePreviewBreakpoints: NonNullable<LivePreviewConfig['breakpoints'
   { name: 'desktop', label: 'Desktop', width: 1440, height: 900 },
 ];
 
-/** A same-site path (`/blog/x?y=1`), or null. Rejects `//host` and absolute URLs. */
+// Browsers strip tab, CR and LF from a URL before parsing it, so `/\t/evil.com` would become
+// `//evil.com`. Any control character is refused, and a backslash, which browsers read as `/`.
+const UNSAFE_PATH_CHARACTER = /[\p{Cc}\\]/u;
+
+/** A same-site path (`/blog/x?y=1`), or null. Rejects `//host`, absolute URLs and control characters. */
 export const safeRedirectPath = (path: string | null | undefined): string | null =>
-  path && path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') ? path : null;
+  path?.startsWith('/') && !path.startsWith('//') && !UNSAFE_PATH_CHARACTER.test(path)
+    ? path
+    : null;
 
 export const previewURL = (path: string) =>
   `${getServerURL()}/api/draft?path=${encodeURIComponent(path)}`;
