@@ -25,10 +25,7 @@ export const Header = ({ navigation }: HeaderProps) => {
     <>
       <HeaderProvider className="bg-backdrop/30 fixed top-0 right-0 left-0 z-50 container mx-auto flex max-w-5xl items-center justify-between border-x-0 border-b px-4 py-2 backdrop-blur-sm sm:py-4 md:border-x md:border-b-0">
         <div className="w-32">
-          <ViewAnimation
-            initial={{ opacity: 0, y: -8 }}
-            whileInView={{ opacity: 1, y: 0 }}
-          >
+          <ViewAnimation initial={{ opacity: 0, y: -8 }} whileInView={{ opacity: 1, y: 0 }}>
             <Link
               href="/"
               aria-label="Muhammad Bhaska"
@@ -47,7 +44,7 @@ export const Header = ({ navigation }: HeaderProps) => {
           </ViewAnimation>
         </div>
 
-        <nav className="hidden gap-6 md:flex">
+        <nav className="hidden min-w-0 gap-4 md:flex lg:gap-6">
           {navigation.map((link, index) => (
             <ViewAnimation
               key={link.href}

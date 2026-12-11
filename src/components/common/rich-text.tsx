@@ -150,7 +150,10 @@ const Block = ({ node, variant }: { node: RichTextBlockNode; variant: RichTextVa
     case 'heading': {
       const Tag = node.tag;
       return (
-        <Tag id={headingId(plainText(node.children))} className={cn(HEADING_CLASS[node.tag])}>
+        <Tag
+          id={headingId(plainText(node.children))}
+          className={cn('mt-10 mb-3 scroll-mt-24', HEADING_CLASS[node.tag])}
+        >
           <Inline nodes={node.children} />
         </Tag>
       );
@@ -175,7 +178,7 @@ const Block = ({ node, variant }: { node: RichTextBlockNode; variant: RichTextVa
       // Same classes as an image in MDX.
       return (
         <Image
-          className="my-20 aspect-video rounded-lg"
+          className="my-8 h-auto w-full rounded-lg object-contain"
           alt={alt}
           src={src}
           width={width}

@@ -18,7 +18,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { useReducedMotion } from 'motion/react';
 
 interface WorkCardProps {
-  data: Pick<Work, 'slug' | 'images' | 'techStack'>;
+  data: Pick<Work, 'slug' | 'description' | 'images' | 'techStack'>;
 }
 
 interface ImageDimension {
@@ -37,7 +37,7 @@ const isPortraitRatio = (width: number, height: number): boolean => {
   return ratio >= PORTRAIT_MIN_RATIO && ratio < PORTRAIT_MAX_RATIO;
 };
 
-const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, images, techStack } }) => {
+const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, description, images, techStack } }) => {
   const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState<Record<string, ImageDimension>>({});
@@ -165,9 +165,11 @@ const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, images, techStack } }
         </Carousel>
       )}
 
+      <p className="prose mt-4 !w-full">{description}</p>
+
       <div className="mt-4 flex flex-wrap gap-2">
         {techStack.map((tech) => (
-          <span key={tech} className="rounded-full bg-neutral-200 px-2 py-1 text-xs">
+          <span key={tech} className="rounded-full bg-neutral-200 px-2 py-1 text-xs break-all">
             {tech}
           </span>
         ))}

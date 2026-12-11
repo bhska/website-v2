@@ -16,19 +16,24 @@ type GalleryViewProps = {
 export const GalleryView = ({ items }: GalleryViewProps) => (
   <div className="columns-1 gap-0 p-4 md:columns-2">
     {items.map((item) => (
-      <SpotlightCard key={item.slug} className="group" spotlightColor="rgba(0, 0, 0, 0.2)">
-        <div className="relative flex flex-col grayscale transition-[transform,filter] duration-150 ease-out group-hover:scale-101 hover:grayscale-0">
+      <SpotlightCard
+        key={item.slug}
+        className="group break-inside-avoid"
+        spotlightColor="rgba(0, 0, 0, 0.2)"
+      >
+        <div className="can-hover:grayscale can-hover:hover:grayscale-0 relative flex flex-col transition-[transform,filter] duration-150 ease-out group-hover:scale-101">
           <CmsImage
             media={item.image}
-            width={600}
-            height={200}
             sizes="(max-width: 768px) 100vw, 50vw"
             loading="lazy"
             decoding="async"
             className="h-auto w-full"
           />
           <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition-colors duration-150 group-hover:bg-black/0">
-            <p className="text-sm text-white italic">{item.label}</p>
+            {/* The long caption when there is one, otherwise the short label. */}
+            <p className="line-clamp-4 text-sm break-words text-white italic">
+              {item.caption || item.label}
+            </p>
           </div>
         </div>
       </SpotlightCard>

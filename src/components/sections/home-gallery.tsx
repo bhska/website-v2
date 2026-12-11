@@ -22,6 +22,9 @@ type HomeGalleryProps = {
   items: GalleryItem[];
 };
 
+const MAX_GALLERY_ITEMS = 12;
+// Same number as the gallery item title limit in src/collections/GalleryItems.ts.
+const GALLERY_LABEL_MAX = 24;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export const HomeGallery = ({ items }: HomeGalleryProps) => {
@@ -30,9 +33,18 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
   // first client render match.
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [inView, setInView] = useState(false);
-  // The WebGL gallery takes plain `{ image, text }` pairs.
+  // The WebGL gallery takes plain `{ image, text }` pairs. It draws only the short label, cut
+  // to the schema limit so older, longer labels cannot run wide, and only the first few items:
+  // each one becomes a GPU texture, doubled for the endless loop.
   const galleryItems = useMemo(
-    () => items.map((item) => ({ image: item.image.src, text: item.label })),
+    () =>
+      items.slice(0, MAX_GALLERY_ITEMS).map((item) => ({
+        image: item.image.src,
+        text:
+          item.label.length > GALLERY_LABEL_MAX
+            ? `${item.label.slice(0, GALLERY_LABEL_MAX - 1).trimEnd()}…`
+            : item.label,
+      })),
     [items],
   );
 

@@ -10,9 +10,17 @@ interface PostsProps {
   thumbnail?: boolean;
   // Show these posts instead of every post.
   posts?: PostSummary[];
+  // Shown when there is nothing to list. Without it an empty list renders nothing.
+  emptyMessage?: string;
 }
 
-export async function Posts({ range, columns = '1', thumbnail = false, posts }: PostsProps) {
+export async function Posts({
+  range,
+  columns = '1',
+  thumbnail = false,
+  posts,
+  emptyMessage,
+}: PostsProps) {
   const sortedBlogs = posts ?? (await listPosts());
 
   const displayedBlogs = range
@@ -21,6 +29,9 @@ export async function Posts({ range, columns = '1', thumbnail = false, posts }: 
 
   return (
     <>
+      {displayedBlogs.length === 0 && emptyMessage && (
+        <p className="text-muted-foreground p-6 text-center text-sm">{emptyMessage}</p>
+      )}
       {displayedBlogs.length > 0 && (
         <div
           className={cn('relative grid grid-cols-1', columns !== '1' && `md:grid-cols-${columns}`)}

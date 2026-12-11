@@ -42,7 +42,14 @@ function createImage({ alt, src, ...props }: ImageProps & { src: string }) {
     return null;
   }
 
-  return <Image className="my-20 aspect-video rounded-lg" alt={alt} src={src} {...props} />;
+  return (
+    <Image
+      className="my-8 h-auto w-full rounded-lg object-contain"
+      alt={alt}
+      src={src}
+      {...props}
+    />
+  );
 }
 
 function slugify(str: string): string {
@@ -57,6 +64,7 @@ function slugify(str: string): string {
 }
 
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
+  const Tag = `h${level}` as const;
   // biome-ignore lint/correctness/noComponentHookFactories: called once per level at module scope, so each component is stable
   const CustomHeading = ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
     const slug = slugify(children as string);
@@ -79,9 +87,13 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
     };
 
     return (
-      <span id={slug} className={`${headingStyle()} ${props.className || ''}`} {...props}>
+      <Tag
+        {...props}
+        id={slug}
+        className={`mt-10 mb-3 scroll-mt-24 ${headingStyle()} ${props.className || ''}`}
+      >
         {children}
-      </span>
+      </Tag>
     );
   };
 

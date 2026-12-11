@@ -8,6 +8,9 @@
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark *));
+/* Only where a pointer can hover. Touch screens have no hover, so grayscale-until-hover images
+   would stay grey there; gate the grayscale with this variant. */
+@custom-variant can-hover (@media (hover: hover));
 
 @layer base {
   *,

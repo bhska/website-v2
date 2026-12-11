@@ -101,7 +101,10 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
           delay={0.04}
           viewport={{ once: true }}
         >
-          <article lang={post.language} className="mx-auto flex max-w-md flex-col gap-2">
+          <article
+            lang={post.language}
+            className="mx-auto flex max-w-md min-w-0 flex-col gap-2 [&_a]:wrap-anywhere [&_pre]:max-w-full"
+          >
             <JsonLd
               data={{
                 '@context': 'https://schema.org',
@@ -129,7 +132,9 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
               </Button>
             </Link>
             <div className="flex flex-col gap-3 py-3">
-              <h1 className="font-mono text-2xl font-medium sm:text-4xl">{post.title}</h1>
+              <h1 className="font-mono text-2xl font-medium break-words sm:text-4xl">
+                {post.title}
+              </h1>
               <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
               {tags.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label="Tags">

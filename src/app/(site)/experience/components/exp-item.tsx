@@ -39,7 +39,7 @@ export default function ExpItem({
           className={cn('flex h-full flex-col items-start justify-between gap-4 p-6', 'sm:p-8')}
         >
           <div className="flex flex-col gap-2">
-            <span className="prose [&_a]:no-underline">{description}</span>
+            <div className="prose [&_a]:no-underline">{description}</div>
           </div>
         </ViewAnimation>
       </div>
@@ -57,12 +57,12 @@ export default function ExpItem({
           className="size-full"
         >
           <div className="sticky top-24 flex flex-col gap-4 pb-8 md:flex-row md:items-center">
-            <div className="relative flex aspect-square size-24 items-center justify-center">
-              <CmsImage media={image} width="300" height="300" className="size-max" />
+            <div className="relative size-24 shrink-0">
+              <CmsImage media={image} fill sizes="96px" className="object-contain" />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-xl font-medium">
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-xl font-medium break-words">
                 {link ? (
                   <a
                     href={link}
@@ -80,7 +80,7 @@ export default function ExpItem({
               <span className="text-muted-foreground text-sm">{role}</span>
               <span className="text-muted-foreground text-xs">{period}</span>
 
-              <div className="text-muted-foreground flex gap-2">
+              <div className="text-muted-foreground flex flex-wrap gap-2">
                 {status.map((item) => (
                   <Badge key={item} className="bg-foreground border capitalize">
                     {item}
