@@ -8,7 +8,8 @@ type CustomLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement & LinkProps>
 };
 
 export function CustomLink({ href, children, ...props }: CustomLinkProps) {
-  if (href.startsWith('/')) {
+  // `//host/path` is protocol-relative: another site, not an internal route.
+  if (href.startsWith('/') && !href.startsWith('//')) {
     return (
       <Link href={href} {...props}>
         {children}
