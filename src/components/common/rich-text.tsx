@@ -76,7 +76,11 @@ const Inline = ({ nodes }: { nodes: RichTextInlineNode[] }) => (
       if (node.type === 'text') return <TextNode key={key} node={node} />;
       if (node.type === 'linebreak') return <br key={key} />;
       return (
-        <CustomLink key={key} href={node.url}>
+        <CustomLink
+          key={key}
+          href={node.url}
+          {...(node.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
           <Inline nodes={node.children} />
         </CustomLink>
       );

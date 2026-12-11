@@ -9,6 +9,8 @@ import type {
 
 // Maps Payload's Lexical editor JSON to the plain RichTextDocument the site renders. Only the
 // node kinds the editor can produce are handled; anything else is dropped rather than guessed at.
+// The editors (src/lib/payload/editor.ts) leave out checklists and links to other documents, the
+// two things in Payload's default editor this mapper has no representation for.
 // Plain data in, plain data out: no Payload imports, so it is easy to test.
 
 type LexicalNode = {

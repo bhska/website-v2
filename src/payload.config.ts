@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { redirectsPlugin } from '@payloadcms/plugin-redirects';
 import { seoPlugin } from '@payloadcms/plugin-seo';
-import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
 import { buildConfig } from 'payload';
 import sharp from 'sharp';
@@ -24,6 +23,7 @@ import { env } from './lib/env';
 import { MEDIA_BASE_URL } from './lib/image-hosts';
 import { isLoggedIn, isPublic } from './lib/payload/access';
 import { isCronRequest } from './lib/payload/cron';
+import { siteEditor } from './lib/payload/editor';
 import { oauthPlugins } from './lib/payload/oauth';
 import { revalidateCollectionChange, revalidateCollectionDelete } from './lib/payload/revalidate';
 import { getServerURL } from './lib/payload/server-url';
@@ -74,7 +74,7 @@ export default buildConfig({
     Users,
   ],
   globals: [SiteSettings, PageCopy],
-  editor: lexicalEditor(),
+  editor: siteEditor,
   db: postgresAdapter({
     // Fail fast instead of hanging: a cold Neon compute can take ~15s to wake, and an idle
     // connection dropped by the network is otherwise never noticed by node-postgres.
