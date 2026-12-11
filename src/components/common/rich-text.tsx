@@ -152,7 +152,11 @@ const Block = ({ node, variant }: { node: RichTextBlockNode; variant: RichTextVa
       return (
         <Tag
           id={headingId(plainText(node.children))}
-          className={cn('mt-10 mb-3 scroll-mt-24', HEADING_CLASS[node.tag])}
+          className={cn(
+            'scroll-mt-24',
+            variant === 'article' && 'mt-10 mb-3',
+            HEADING_CLASS[node.tag],
+          )}
         >
           <Inline nodes={node.children} />
         </Tag>

@@ -29,13 +29,19 @@ export const GalleryView = ({ items }: GalleryViewProps) => (
             decoding="async"
             className="h-auto w-full"
           />
-          <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition-colors duration-150 group-hover:bg-black/0">
-            {/* The long caption when there is one, otherwise the short label. */}
-            <p className="line-clamp-4 text-sm break-words text-white italic">
-              {item.caption || item.label}
-            </p>
-          </div>
+          {/* Without a long caption, the short label sits over the photo. */}
+          {!item.caption && (
+            <div className="absolute top-0 right-0 bottom-0 left-0 z-50 flex items-end bg-black/20 p-4 transition-colors duration-150 group-hover:bg-black/0">
+              <p className="text-sm break-words text-white italic">{item.label}</p>
+            </div>
+          )}
         </div>
+        {/* The long caption in full, under the photo, so it can run to any length. */}
+        {item.caption && (
+          <p className="bg-background p-4 text-sm break-words whitespace-pre-line">
+            {item.caption}
+          </p>
+        )}
       </SpotlightCard>
     ))}
   </div>

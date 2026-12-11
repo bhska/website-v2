@@ -1,6 +1,12 @@
 # Restore the database from a backup
 
-`.github/workflows/backup-db.yml` writes a `pg_dump -Fc` archive of the Neon database to the R2 bucket every day at 02:00 WIB, as `backups/db/neon-YYYY-MM-DDTHHMMZ.dump`. Backups older than 30 days are deleted. The media files themselves are not in the dump: they live in the bucket under `cms/` and are not touched by a restore.
+`.github/workflows/backup-db.yml` writes a `pg_dump -Fc` archive of the Neon database to the R2 bucket every day at 02:00 WIB, **encrypted with [age](https://age-encryption.org)**, as `backups/db/neon-YYYY-MM-DDTHHMMZ.dump.age`. Backups older than 30 days are deleted.
+
+The bucket is also served publicly at `bucket.bhsk.dev`, which is why the dump is encrypted before it is uploaded: the public recipient key is in the workflow, and only the private key can open a backup.
+
+**The private key is the only way to read a backup.** It lives at `~/.config/bhsk-backup/age-key.txt` on the owner's laptop. Also keep a copy in a password manager: if the key is lost, every backup is lost with it. Never commit it or put it in GitHub secrets.
+
+The media files themselves are not in the dump: they live in the bucket under `cms/` (see "Media after a restore").
 
 ## Restore into a Neon branch
 
@@ -19,7 +25,13 @@ Restore into a new branch first, check it, and only then decide whether to switc
    BUCKET=...                          # S3_BUCKET
 
    aws s3 ls --endpoint-url "$ENDPOINT" "s3://$BUCKET/backups/db/"
-   aws s3 cp --endpoint-url "$ENDPOINT" "s3://$BUCKET/backups/db/neon-<stamp>.dump" ./restore.dump
+   aws s3 cp --endpoint-url "$ENDPOINT" "s3://$BUCKET/backups/db/neon-<stamp>.dump.age" ./restore.dump.age
+   ```
+
+   Decrypt it with the private key (install `age` with `brew install age`):
+
+   ```sh
+   age -d -i ~/.config/bhsk-backup/age-key.txt -o restore.dump restore.dump.age
    ```
 
 3. Restore with a `pg_restore` whose major version is at least the server's (Neon runs PostgreSQL 17): `brew install postgresql@17`, or `postgresql-client-17` from the PGDG apt repository.
@@ -36,15 +48,27 @@ Restore into a new branch first, check it, and only then decide whether to switc
 
 A single table or a few can be restored selectively with `pg_restore --list restore.dump` to find them, then `--table=<name>` or `--use-list`.
 
-## Keep backups private
+## Media after a restore
 
-The bucket is also served publicly at `bucket.bhsk.dev`. A database dump holds user records and password hashes, so `backups/` must never be reachable there. After any change to the bucket's domain or rules, check:
+A dump holds the media records, not the files. Restoring an older dump can bring back media records whose files were deleted from `cms/` after that snapshot (the admin removes the file when a media record is deleted). After a restore:
+
+1. List the files: `aws s3 ls --endpoint-url "$ENDPOINT" "s3://$BUCKET/cms/" --recursive`.
+2. List the restored records: `psql "<restore-branch-direct-url>" -Atc 'select filename from media order by filename'`.
+3. For each filename in step 2 that is missing from step 1, open that record in the admin and upload the file again, or delete the record. Pages show a muted placeholder tile for a missing image meanwhile.
+
+The reverse (files that no media record points at) is harmless.
+
+## Check what the public domain serves
+
+Backups are encrypted, so a public URL does not expose their contents. It is still better that `backups/` cannot be fetched at all, and the check is cheap. Use a real key, not a guessed one:
 
 ```sh
-curl -s -o /dev/null -w '%{http_code}\n' https://bucket.bhsk.dev/backups/db/neon-<stamp>.dump
+aws s3 ls --endpoint-url "$ENDPOINT" "s3://$BUCKET/backups/db/"   # copy a key from here
+curl -s -o /dev/null -w '%{http_code}\n' "https://bucket.bhsk.dev/backups/db/neon-<stamp>.dump.age"
 ```
 
-Expect `404` or `403`. If it returns `200`, fix it before anything else: add a Cloudflare WAF custom rule that blocks requests to the domain where the path starts with `/backups/`, or move backups to a separate private bucket and change `S3_BUCKET` for the workflow only.
+- `403` or `404`: blocked, as intended.
+- `200`: the object is public but encrypted. That is acceptable, since nobody can read it without the private key, but block it anyway when convenient: a Cloudflare WAF custom rule that blocks the domain's requests where the path starts with `/backups/`, or a separate private bucket with its own `S3_*` secrets for the workflow.
 
 ## Checking that backups still run
 

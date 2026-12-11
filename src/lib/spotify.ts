@@ -214,12 +214,15 @@ export const getNowPlaying = async (): Promise<SpotifyTrack | null> => {
           songUrl: track.external_urls.spotify,
         };
       }
+    } else {
+      throw new Error(`Spotify responded ${recentlyPlayedResponse.status}`);
     }
 
     return null;
   } catch (error) {
     console.error('Error fetching Spotify data:', error);
-    return null;
+    // Callers tell an outage (this throws) from nothing to show (an empty result).
+    throw error;
   }
 };
 
@@ -235,7 +238,7 @@ export const getPlaylists = async (limit = 6): Promise<SpotifyPlaylist[]> => {
     });
 
     if (!response.ok) {
-      return [];
+      throw new Error(`Spotify responded ${response.status}`);
     }
 
     const data = (await response.json()) as SpotifyPlaylistsResponse;
@@ -251,7 +254,8 @@ export const getPlaylists = async (limit = 6): Promise<SpotifyPlaylist[]> => {
     }));
   } catch (error) {
     console.error('Error fetching Spotify playlists:', error);
-    return [];
+    // Callers tell an outage (this throws) from nothing to show (an empty result).
+    throw error;
   }
 };
 
@@ -270,7 +274,7 @@ export const getTopTracks = async (
     });
 
     if (!response.ok) {
-      return [];
+      throw new Error(`Spotify responded ${response.status}`);
     }
 
     const data = (await response.json()) as SpotifyTopTracksResponse;
@@ -285,7 +289,8 @@ export const getTopTracks = async (
     }));
   } catch (error) {
     console.error('Error fetching Spotify top tracks:', error);
-    return [];
+    // Callers tell an outage (this throws) from nothing to show (an empty result).
+    throw error;
   }
 };
 
@@ -301,7 +306,7 @@ export const getRecentlyPlayed = async (limit = 10): Promise<SpotifyRecentTrack[
     });
 
     if (!response.ok) {
-      return [];
+      throw new Error(`Spotify responded ${response.status}`);
     }
 
     const data = (await response.json()) as SpotifyRecentlyPlayedResponse;
@@ -317,7 +322,8 @@ export const getRecentlyPlayed = async (limit = 10): Promise<SpotifyRecentTrack[
     }));
   } catch (error) {
     console.error('Error fetching Spotify recently played:', error);
-    return [];
+    // Callers tell an outage (this throws) from nothing to show (an empty result).
+    throw error;
   }
 };
 
@@ -336,7 +342,7 @@ export const getTopArtists = async (
     });
 
     if (!response.ok) {
-      return [];
+      throw new Error(`Spotify responded ${response.status}`);
     }
 
     const data = (await response.json()) as SpotifyTopArtistsResponse;
@@ -350,6 +356,7 @@ export const getTopArtists = async (
     }));
   } catch (error) {
     console.error('Error fetching Spotify top artists:', error);
-    return [];
+    // Callers tell an outage (this throws) from nothing to show (an empty result).
+    throw error;
   }
 };

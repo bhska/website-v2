@@ -88,7 +88,11 @@ export const SiteSettings: GlobalConfig = {
       type: 'array',
       maxRows: 6,
       labels: { singular: 'Navigation link', plural: 'Navigation links' },
-      admin: { initCollapsed: true },
+      admin: {
+        initCollapsed: true,
+        description:
+          'Up to 6 links. The Uses link is added automatically only while fewer than 6 are set.',
+      },
       fields: [
         { name: 'label', type: 'text', required: true, maxLength: LIMITS.navLabel },
         {

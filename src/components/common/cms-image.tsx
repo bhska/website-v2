@@ -34,6 +34,7 @@ export const CmsImage = ({ media, alt, width, height, className, ...props }: Cms
         className={cn(
           'bg-muted text-muted-foreground flex items-center justify-center',
           props.fill ? 'absolute inset-0' : 'h-auto w-full',
+          className,
         )}
         style={
           props.fill

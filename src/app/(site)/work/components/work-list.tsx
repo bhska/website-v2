@@ -18,6 +18,9 @@ type WorkListProps = {
   works: Work[];
 };
 
+// A draft in Live Preview has no slug yet; its title stands in until it does.
+const workKey = (work: Work) => work.slug || work.title;
+
 const WorkListContent = ({ works }: WorkListProps) => {
   const searchParams = useSearchParams();
   // The slug; links made before work had slugs carried the title, so that still matches.
@@ -29,11 +32,11 @@ const WorkListContent = ({ works }: WorkListProps) => {
     const match = works.find((work) => work.slug === project || work.title === project);
     if (!match) return;
 
-    setValue(match.slug);
+    setValue(workKey(match));
     // Let the accordion open before scrolling to it.
     const timeout = setTimeout(() => {
       document
-        .getElementById(`work-${match.slug}`)
+        .getElementById(`work-${workKey(match)}`)
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 100);
     return () => clearTimeout(timeout);
@@ -55,7 +58,7 @@ const WorkListContent = ({ works }: WorkListProps) => {
           onValueChange={setValue}
         >
           {works.map((work) => (
-            <AccordionItem value={work.slug} key={work.slug} id={`work-${work.slug}`}>
+            <AccordionItem value={workKey(work)} key={workKey(work)} id={`work-${workKey(work)}`}>
               <AccordionTrigger className="px-5 font-mono">
                 <div className="flex w-full min-w-0 flex-col gap-2 md:grid md:grid-cols-[minmax(0,1fr)_12rem_7rem_3rem] md:gap-6">
                   <div className="min-w-0 break-words">{work.title}</div>

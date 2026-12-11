@@ -42,8 +42,9 @@ const ScrollRow = ({ title, children }: { title: string; children: React.ReactNo
   </div>
 );
 
-// Placeholder row sized like a row of TrackCards, shown while the first fetch is in flight so
-// the rows do not push the footer down when they arrive.
+// Placeholder row sized like a row of TrackCards, shown while the first fetch is in flight. It
+// stands in for the first row only; the other rows appear only if they have data, so they cannot
+// be reserved without leaving a gap when they do not.
 const SkeletonRow = ({ title }: { title: string }) => (
   <ScrollRow title={title}>
     {[1, 2, 3, 4].map((i) => (
@@ -191,6 +192,8 @@ export const SpotifySection = () => {
           fetch('/api/spotify/playlists'),
         ]);
 
+        // Now-playing is the one row that shows the error, so it decides the message.
+        setFailed(!trackRes.ok);
         if (trackRes.ok) {
           const data = (await trackRes.json()) as SpotifyTrack;
           if (data.title) setTrack(data);
@@ -228,12 +231,13 @@ export const SpotifySection = () => {
     const interval = setInterval(async () => {
       try {
         const res = await fetch('/api/spotify/now-playing');
+        setFailed(!res.ok);
         if (res.ok) {
           const data = (await res.json()) as SpotifyTrack;
           setTrack(data.title ? data : null);
         }
       } catch {
-        // Silently fail
+        setFailed(true);
       }
     }, 30000);
 

@@ -84,8 +84,17 @@ const buildSiteJsonLd = ({ person, contactLinks }: SiteSettings) => ({
 
 // The Uses page is linked only once it has items, so the menu never points at an empty page.
 // It goes before Contact, which stays last. An editor can still add the link in Site Settings.
+const MAX_NAV_LINKS = 6;
+
 const withUsesLink = (navigation: NavigationLink[], hasItems: boolean): NavigationLink[] => {
-  if (!hasItems || navigation.some((link) => link.href === '/uses')) return navigation;
+  // The header fits six links (the Site Settings limit), so an automatic Uses link only fills a
+  // free slot; with all six used, add the link in Site Settings instead.
+  if (
+    !hasItems ||
+    navigation.length >= MAX_NAV_LINKS ||
+    navigation.some((link) => link.href === '/uses')
+  )
+    return navigation;
   const uses = { href: '/uses', label: 'Uses' };
   const contact = navigation.findIndex((link) => link.href === '/contact');
   return contact < 0

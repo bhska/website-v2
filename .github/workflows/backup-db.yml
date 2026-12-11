@@ -6,8 +6,10 @@
 # - GitHub disables scheduled workflows in a public repository after 60 days without repository
 #   activity (a push, a PR, an issue, ...). If the backups stop, re-enable the workflow in the
 #   Actions tab; any commit to the repository resets the clock.
-# - The bucket is also served publicly from bucket.bhsk.dev. backups/ must never be reachable
-#   there: see docs/runbooks/restore-db.md ("Keep backups private").
+# - The bucket is also served publicly from bucket.bhsk.dev, so a dump is never uploaded as is:
+#   it is encrypted with `age` to the public key below before it leaves the runner. Only the
+#   owner's private key (kept off GitHub, on the owner's laptop and in a password manager) can
+#   open it. Losing that key means losing the backups. See docs/runbooks/restore-db.md.
 # - Restore: docs/runbooks/restore-db.md.
 name: Backup database
 
@@ -26,6 +28,8 @@ concurrency:
 env:
   BACKUP_PREFIX: backups/db/
   RETENTION_DAYS: '30'
+  # Public key, safe to commit. The matching private key is not in GitHub.
+  AGE_RECIPIENT: age1z9sn3m9sxd35yg6vqvnu86pq0dfyrv69u5ed5k3ndf7uf9wk9fwq2uuayk
   # R2 does not support the additional checksums AWS CLI v2 sends by default.
   AWS_REQUEST_CHECKSUM_CALCULATION: when_required
   AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
@@ -74,14 +78,14 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y -qq "postgresql-client-$client_major"
+          sudo apt-get install -y -qq "postgresql-client-$client_major" age
 
           bin="/usr/lib/postgresql/$client_major/bin"
           echo "PG_BIN=$bin" >> "$GITHUB_ENV"
           echo "SERVER_MAJOR=$server_major" >> "$GITHUB_ENV"
           "$bin/pg_dump" --version
 
-      - name: Dump the database
+      - name: Dump and encrypt the database
         env:
           # The direct (unpooled) connection: pg_dump holds one long transaction, which the
           # pooler does not allow.
@@ -108,9 +112,23 @@ jobs:
             echo "::error::The dump cannot be read back by pg_restore"
             exit 1
           fi
-          echo "DUMP_FILE=$file" >> "$GITHUB_ENV"
-          echo "DUMP_NAME=$(basename "$file")" >> "$GITHUB_ENV"
-          echo "DUMP_SIZE=$size" >> "$GITHUB_ENV"
+
+          # Encrypt before anything leaves the runner, then remove the plaintext. Only the
+          # encrypted file is ever uploaded.
+          if ! age -r "$AGE_RECIPIENT" -o "$file.age" "$file"; then
+            echo "::error::age encryption failed"
+            shred -u "$file" 2>/dev/null || rm -f "$file"
+            exit 1
+          fi
+          shred -u "$file" 2>/dev/null || rm -f "$file"
+          enc_size=$(stat -c %s "$file.age")
+          if [ "$enc_size" -lt "$size" ]; then
+            echo "::error::Encrypted file ($enc_size bytes) is smaller than the dump ($size bytes)"
+            exit 1
+          fi
+          echo "DUMP_FILE=$file.age" >> "$GITHUB_ENV"
+          echo "DUMP_NAME=$(basename "$file").age" >> "$GITHUB_ENV"
+          echo "DUMP_SIZE=$enc_size" >> "$GITHUB_ENV"
 
       - name: Upload to R2
         env:
@@ -125,21 +143,21 @@ jobs:
             echo "::error::Upload to R2 failed"
             exit 1
           fi
-          # Read the object back: its stored size must equal what was dumped.
+          # Read the object back: its stored size must equal the encrypted file's.
           stored=$(aws s3api head-object --endpoint-url "$S3_ENDPOINT" --bucket "$S3_BUCKET" \
             --key "$key" --query ContentLength --output text) || {
             echo "::error::The uploaded object $key cannot be found in R2"
             exit 1
           }
           if [ "$stored" != "$DUMP_SIZE" ]; then
-            echo "::error::Stored size $stored differs from dump size $DUMP_SIZE for $key"
+            echo "::error::Stored size $stored differs from file size $DUMP_SIZE for $key"
             exit 1
           fi
           echo "Uploaded $key ($stored bytes)"
           {
             echo "### Database backup"
             echo "- Object: \`$key\`"
-            echo "- Size: $stored bytes"
+            echo "- Size: $stored bytes (encrypted with age)"
             echo "- Server: PostgreSQL $SERVER_MAJOR"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -151,21 +169,30 @@ jobs:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
           S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
         run: |
-          cutoff=$(date -u -d "$RETENTION_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
-          echo "Deleting objects under $BACKUP_PREFIX last modified before $cutoff"
+          cutoff_epoch=$(date -u -d "$RETENTION_DAYS days ago" +%s)
+          echo "Deleting $BACKUP_PREFIX objects dated before $(date -u -d "@$cutoff_epoch" +%Y-%m-%dT%H:%MZ)"
           keys=$(aws s3api list-objects-v2 --endpoint-url "$S3_ENDPOINT" --bucket "$S3_BUCKET" \
-            --prefix "$BACKUP_PREFIX" --query "Contents[?LastModified<'$cutoff'].Key" --output text) || {
+            --prefix "$BACKUP_PREFIX" --query 'Contents[].Key' --output text) || {
             echo "::error::Listing $BACKUP_PREFIX in R2 failed"
             exit 1
           }
+          pattern="^${BACKUP_PREFIX}neon-([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})([0-9]{2})Z\.dump\.age$"
           failed=0
           for key in $keys; do
             [ "$key" = "None" ] && continue
-            # Only ever delete files this workflow made.
-            case "$key" in
-              "${BACKUP_PREFIX}neon-"*.dump) ;;
-              *) echo "Skipping unexpected key $key"; continue ;;
-            esac
+            # Only ever delete files this workflow made, and take their age from the stamp in
+            # the name (neon-YYYY-MM-DDTHHMMZ.dump.age), compared here as epoch seconds.
+            if [[ ! "$key" =~ $pattern ]]; then
+              echo "Skipping unexpected key $key"
+              continue
+            fi
+            stamp="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:${BASH_REMATCH[3]} UTC"
+            if ! key_epoch=$(date -u -d "$stamp" +%s); then
+              echo "::error::Could not read a date from $key"
+              failed=1
+              continue
+            fi
+            [ "$key_epoch" -ge "$cutoff_epoch" ] && continue
             if aws s3api delete-object --endpoint-url "$S3_ENDPOINT" --bucket "$S3_BUCKET" --key "$key"; then
               echo "Deleted $key"
             else

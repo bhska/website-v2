@@ -1,18 +1,19 @@
 import type { NumberField, TextField } from 'payload';
+import { GALLERY_LABEL_MAX } from '@/lib/limits';
 
 // Length limits that keep content from breaking layouts. Shared so every collection agrees.
 export const LIMITS = {
   title: 120,
   label: 60,
   // The short label the home page 3D gallery draws on a canvas: kept short so it fits its plane.
-  shortLabel: 24,
+  shortLabel: GALLERY_LABEL_MAX,
   // A navigation link label: six of them have to fit the header at the md breakpoint.
   navLabel: 12,
   contactLabel: 20,
   // One post tag. A post carries 1-3 (src/collections/Posts.ts).
   tag: 16,
   // One tech stack entry on a work.
-  tech: 20,
+  tech: 32,
   name: 120,
   summary: 300,
   // Post summaries run longer: the blog list and meta description show them in full.

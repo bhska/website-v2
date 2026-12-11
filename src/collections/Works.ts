@@ -77,7 +77,7 @@ export const Works: CollectionConfig = {
       hasMany: true,
       maxRows: 8,
       maxLength: LIMITS.tech,
-      admin: { description: 'One entry per technology, up to 8.' },
+      admin: { description: 'One entry per technology, up to 8, each up to 32 characters.' },
     },
     {
       name: 'images',

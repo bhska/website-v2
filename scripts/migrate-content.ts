@@ -410,7 +410,9 @@ const planPosts = async () => {
     const tags = String(data.tag ?? '')
       .split(',')
       .map((tag) => tidyText(log, scope, tag))
-      .filter(Boolean);
+      .filter(Boolean)
+      // The Posts schema allows at most 3 tags (src/collections/Posts.ts); keep the first three.
+      .slice(0, 3);
 
     // Images in the body are collected during the conversion so they can be imported first.
     const probe = await convertMdx(payload.config, content, ({ alt, source }) => {

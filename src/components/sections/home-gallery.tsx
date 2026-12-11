@@ -1,5 +1,6 @@
 'use client';
 
+import { GALLERY_LABEL_MAX } from '@/lib/limits';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,8 +24,16 @@ type HomeGalleryProps = {
 };
 
 const MAX_GALLERY_ITEMS = 12;
-// Same number as the gallery item title limit in src/collections/GalleryItems.ts.
-const GALLERY_LABEL_MAX = 24;
+
+// Cut by code point, so an emoji at the cut is never split into a lone surrogate.
+const clampLabel = (label: string) => {
+  const characters = Array.from(label);
+  if (characters.length <= GALLERY_LABEL_MAX) return label;
+  return `${characters
+    .slice(0, GALLERY_LABEL_MAX - 1)
+    .join('')
+    .trimEnd()}…`;
+};
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export const HomeGallery = ({ items }: HomeGalleryProps) => {
@@ -40,10 +49,7 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
     () =>
       items.slice(0, MAX_GALLERY_ITEMS).map((item) => ({
         image: item.image.src,
-        text:
-          item.label.length > GALLERY_LABEL_MAX
-            ? `${item.label.slice(0, GALLERY_LABEL_MAX - 1).trimEnd()}…`
-            : item.label,
+        text: clampLabel(item.label),
       })),
     [items],
   );
