@@ -20,6 +20,8 @@ import { postBodyFeatures } from '@/lib/payload/editor';
 
 const LINEBREAK = '\uE000';
 const IMAGE_MARK = '\uE001';
+// Stands in for a fenced code block while the rewrites run, so code is never altered.
+const FENCE_MARK = '\uE002';
 
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$/;
 const LIST_MARKER = /^(\d+[.)]|[-*+])\s+/;
@@ -40,6 +42,13 @@ export const prepareMarkdown = (mdx: string) => {
 
   const withoutComments = mdx.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   const out: string[] = [];
+  const fences: string[] = [];
+  let fenceLines: string[] = [];
+  const stashFence = () => {
+    const token = `${FENCE_MARK}${fences.push(fenceLines.join('\n')) - 1}${FENCE_MARK}`;
+    fenceLines = [];
+    return token;
+  };
   let inFence = false;
   let inList = false;
   let pendingBlank = false;
@@ -48,14 +57,15 @@ export const prepareMarkdown = (mdx: string) => {
     const line = raw.trimEnd();
 
     if (FENCE.test(line)) {
-      inFence = !inFence;
       inList = false;
       pendingBlank = false;
-      out.push(line);
+      fenceLines.push(line);
+      if (inFence) out.push(stashFence());
+      inFence = !inFence;
       continue;
     }
     if (inFence) {
-      out.push(line);
+      fenceLines.push(line);
       continue;
     }
     if (line.trim() === '') {
@@ -82,25 +92,40 @@ export const prepareMarkdown = (mdx: string) => {
     const image = line.trim().match(IMAGE_LINE);
     if (image) {
       images.push({ alt: image[1] ?? '', source: image[2] ?? '' });
+      // The image must be a paragraph of its own: right after a text line it would be joined
+      // into that paragraph, and the marker would stay in the text.
+      if (out.length > 0 && out[out.length - 1] !== '') out.push('');
+      pendingBlank = true;
       out.push(`${IMAGE_MARK}${images.length - 1}${IMAGE_MARK}`);
       continue;
     }
     out.push(line);
   }
+  // An unclosed fence runs to the end of the document.
+  if (inFence) out.push(stashFence());
 
-  const markdown = out
+  const rewritten = out
     .join('\n')
     // `<br/>`, with the whitespace after it, is one line break.
     .replace(/<br\s*\/?>\s*/g, LINEBREAK)
     .replace(new RegExp(`${LINEBREAK}+$`, 'gm'), '')
     .replace(/\\([()])/g, '$1');
 
-  for (const [, name] of markdown.matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>]/g)) {
+  for (const [, name] of rewritten.matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>]/g)) {
     warnings.push(`JSX component <${name}> has no Lexical equivalent and was left as text.`);
   }
-  for (const [, tag] of markdown.matchAll(/<([a-z][a-z0-9]*)[\s/>]/g)) {
+  for (const [, tag] of rewritten.matchAll(/<([a-z][a-z0-9]*)[\s/>]/g)) {
     warnings.push(`HTML tag <${tag}> has no Lexical equivalent and was left as text.`);
   }
+  // Lexical list items hold inline content only, so an image inside one cannot become an upload.
+  for (const [, source] of rewritten.matchAll(/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)) {
+    warnings.push(`Image ${source} is inside a list item or text and was left as text.`);
+  }
+
+  const markdown = rewritten.replace(
+    new RegExp(`${FENCE_MARK}(\\d+)${FENCE_MARK}`, 'g'),
+    (_, index) => fences[Number(index)] ?? '',
+  );
 
   return { markdown, images, warnings };
 };

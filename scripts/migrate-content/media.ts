@@ -5,7 +5,10 @@ import type { Payload } from 'payload';
 // Turns every image URL the content points at into a Media document. A Media is identified by
 // its `sourceUrl`, so a second run finds the records of the first and uploads nothing.
 
-const CONCURRENCY = Number(process.env.MIGRATE_CONCURRENCY ?? 1);
+// 0, a negative or a non-numeric value would start no workers and import nothing, so it is ignored.
+const requestedConcurrency = Number(process.env.MIGRATE_CONCURRENCY);
+const CONCURRENCY =
+  Number.isInteger(requestedConcurrency) && requestedConcurrency > 0 ? requestedConcurrency : 1;
 const ATTEMPTS = 3;
 const FETCH_TIMEOUT_MS = 30_000;
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
@@ -67,6 +70,9 @@ const toFilename = (source: string) => {
 const mimeFor = (source: string, header?: string | null) => {
   const fromHeader = header?.split(';')[0]?.trim().toLowerCase();
   if (fromHeader?.startsWith('image/')) return fromHeader;
+  // A header naming another type (an HTML error page served with 200) is not an image, whatever
+  // the extension says. Only a missing or generic header falls back to the extension.
+  if (fromHeader && fromHeader !== 'application/octet-stream') return undefined;
   return MIME_BY_EXTENSION[
     path.extname(new URL(source, 'https://local.invalid').pathname).toLowerCase()
   ];
@@ -166,20 +172,33 @@ export class MediaImporter {
       }
 
       const file = await withRetries(`${source} (${owner})`, () => load(source));
-      const doc = await withRetries(`${source} (${owner})`, () =>
-        this.payload.create({
+      const doc = await withRetries(`${source} (${owner})`, async () => {
+        // A create that committed but lost its response would hit the unique `sourceUrl` index
+        // on retry, so each attempt first looks for the record an earlier attempt made.
+        const { docs } = await this.payload.find({
           collection: 'media',
-          data: { alt, sourceUrl: source },
-          file: {
-            data: file.data,
-            mimetype: file.mimetype,
-            name: toFilename(source),
-            size: file.data.length,
-          },
+          where: { sourceUrl: { equals: source } },
+          limit: 1,
+          depth: 0,
+          pagination: false,
           overrideAccess: true,
-          context: { disableRevalidate: true },
-        }),
-      );
+        });
+        return (
+          docs[0] ??
+          (await this.payload.create({
+            collection: 'media',
+            data: { alt, sourceUrl: source },
+            file: {
+              data: file.data,
+              mimetype: file.mimetype,
+              name: toFilename(source),
+              size: file.data.length,
+            },
+            overrideAccess: true,
+            context: { disableRevalidate: true },
+          }))
+        );
+      });
       return { source, outcome: 'created', id: doc.id };
     } catch (error) {
       return {

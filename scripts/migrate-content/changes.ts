@@ -47,7 +47,7 @@ export const tidyTechStack = (log: ChangeLog, scope: string, stack: string[]): s
       'Tech stack names unified',
       scope,
       trimmed,
-      TECH_NAMES[trimmed] ?? trimmed,
+      Object.hasOwn(TECH_NAMES, trimmed) ? (TECH_NAMES[trimmed] as string) : trimmed,
     );
     if (result.includes(name)) {
       log.record('Duplicate tech stack entries removed', scope, name, '(removed)');
@@ -60,7 +60,8 @@ export const tidyTechStack = (log: ChangeLog, scope: string, stack: string[]): s
 
 // '2025' -> 2025. Throws on anything that is not a whole number, so bad data is never imported.
 export const toYear = (log: ChangeLog, scope: string, value: string | number): number => {
-  const year = Number(value);
+  // Number('') and Number('  ') are 0, a whole number, so blank text is rejected first.
+  const year = typeof value === 'string' && value.trim() === '' ? Number.NaN : Number(value);
   if (!Number.isInteger(year)) throw new Error(`${scope}: "${value}" is not a whole year`);
   if (typeof value === 'string')
     log.record('Year converted from text to a number', scope, value, `${year}`);

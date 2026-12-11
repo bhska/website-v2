@@ -38,11 +38,13 @@ export const renderReport = ({
     '',
     '## What was imported',
     '',
-    '| Collection | Records |',
+    '| Collection | Records in the source |',
     '| --- | --- |',
     ...Object.entries(sourceCounts).map(([name, count]) => `| ${name} | ${count} |`),
     `| media (distinct images) | ${imageCount} |`,
     '| site-settings, page-copy | 1 each |',
+    '',
+    'Records whose images failed to import were skipped by the run and are still counted here.',
     '',
     '## Cleanup changes',
     '',
@@ -67,19 +69,21 @@ export const renderReport = ({
   if (notes.length > 0) lines.push('');
 
   lines.push('## Posts: MDX that did not convert', '');
-  if (postWarnings.length === 0) {
-    lines.push(
-      'Nothing was left unconverted. These MDX details were rewritten on the way:',
-      '',
-      '- `{/* ... */}` comments (commented-out images) were dropped.',
-      '- `<br/>` became a line break, and the extra paragraphs inside a numbered item became two line',
-      '  breaks inside the item (Lexical list items hold inline content only). The site shows them as',
-      '  separate paragraphs again.',
-      '- `\\(` and `\\)` lost their backslashes, as MDX renders them.',
-      '- Line breaks inside a paragraph became a space, as HTML shows them.',
-      '',
-    );
-  }
+  lines.push(
+    postWarnings.length === 0
+      ? 'Nothing was left unconverted.'
+      : 'Details listed below were left as plain text.',
+    '',
+    'These MDX details are rewritten in every post on the way:',
+    '',
+    '- `{/* ... */}` comments (commented-out images) were dropped.',
+    '- `<br/>` became a line break, and the extra paragraphs inside a numbered item became two line',
+    '  breaks inside the item (Lexical list items hold inline content only). The site shows them as',
+    '  separate paragraphs again.',
+    '- `\\(` and `\\)` lost their backslashes, as MDX renders them.',
+    '- Line breaks inside a paragraph became a space, as HTML shows them.',
+    '',
+  );
   for (const warning of postWarnings) lines.push(`- **${warning.post}**: ${warning.message}`);
   if (postWarnings.length > 0) lines.push('');
 

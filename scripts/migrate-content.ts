@@ -511,7 +511,6 @@ const upsert = async (doc: PlannedDoc, existing: Map<string, any>, resolve: Medi
 
   try {
     if (!stored) {
-      tally(doc.collection, 'created');
       if (!dryRun) {
         await withRetries(doc.label, () =>
           payload.create({
@@ -523,6 +522,7 @@ const upsert = async (doc: PlannedDoc, existing: Map<string, any>, resolve: Medi
           }),
         );
       }
+      tally(doc.collection, 'created');
       return;
     }
 
@@ -531,7 +531,6 @@ const upsert = async (doc: PlannedDoc, existing: Map<string, any>, resolve: Medi
       tally(doc.collection, 'unchanged');
       return;
     }
-    tally(doc.collection, 'updated');
     updates.push({ label: doc.label, fields: changed });
     if (!dryRun) {
       await withRetries(doc.label, () =>
@@ -545,6 +544,7 @@ const upsert = async (doc: PlannedDoc, existing: Map<string, any>, resolve: Medi
         }),
       );
     }
+    tally(doc.collection, 'updated');
   } catch (error) {
     tally(doc.collection, 'failed');
     problems.push({

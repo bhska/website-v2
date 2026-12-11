@@ -11,6 +11,8 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 export const differences = (desired: unknown, stored: unknown, path = ''): string[] => {
   if (desired === undefined) return [];
   if (Array.isArray(desired)) {
+    // A missing stored array is the same as an empty one.
+    if (desired.length === 0 && (stored === null || stored === undefined)) return [];
     if (!Array.isArray(stored)) return [path || '(root)'];
     if (stored.length !== desired.length) return [`${path}[length]`];
     return desired.flatMap((item, index) => differences(item, stored[index], `${path}[${index}]`));
