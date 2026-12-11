@@ -192,7 +192,10 @@ export const SpotifySection = () => {
       if (inFlight) return;
       inFlight = true;
       try {
-        const res = await fetch('/api/spotify/now-playing');
+        // Time out before the next poll, so one stalled request cannot block every later one.
+        const res = await fetch('/api/spotify/now-playing', {
+          signal: AbortSignal.timeout(20_000),
+        });
         // On failure, do not keep showing a track that may no longer be playing.
         const data = res.ok ? ((await res.json()) as SpotifyTrack) : null;
         if (unmounted) return;

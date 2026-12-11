@@ -65,9 +65,11 @@ When the restore is checked, delete the decrypted dump and the downloaded copy f
 ```sh
 # macOS has no `shred`; its `rm -P` overwrites before deleting. Linux uses `shred -u`.
 if command -v shred >/dev/null; then
-  shred -u restore.dump restore.dump.age || rm -f restore.dump restore.dump.age
+  shred -u restore.dump restore.dump.age ||
+    { echo 'warning: shred failed, deleting without overwrite' >&2; rm -f restore.dump restore.dump.age; }
 else
-  rm -P restore.dump restore.dump.age || rm -f restore.dump restore.dump.age
+  rm -P restore.dump restore.dump.age ||
+    { echo 'warning: rm -P failed, deleting without overwrite' >&2; rm -f restore.dump restore.dump.age; }
 fi
 ```
 
