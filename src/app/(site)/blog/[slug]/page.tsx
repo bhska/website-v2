@@ -78,7 +78,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
   const post = await getPost(slug);
 
   if (!post) {
-    // A post whose slug changed leaves a redirect from the old URL.
+    // An unknown slug may have a redirect created in the admin, for example after a rename.
     return redirectOrNotFound(`/blog/${slug}`);
   }
 

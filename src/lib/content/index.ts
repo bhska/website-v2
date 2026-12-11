@@ -53,5 +53,5 @@ export const listWorks = async ({ highlighted }: { highlighted?: boolean } = {})
     : works.filter((work) => work.highlighted === highlighted);
 };
 
-// Whether the current request is a Live Preview. Pages use it to mount the refresh listener.
+// Whether the current request is a Live Preview. The layout uses it to mount the refresh listener.
 export const isPreview = async () => !useLocal && (await isDraftMode());

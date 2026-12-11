@@ -15,7 +15,7 @@ Every page, the sitemap and metadata read content through one server-only module
 
 ## Phase 3a: the Payload adapter
 
-- `CONTENT_SOURCE=payload` (default) or `local` picks the source in `index.ts`. The local adapter and `local-data` are kept: they are the input of `scripts/migrate-content.ts`, the fallback if the database is unreachable, and the reference for the HTML parity check.
+- `CONTENT_SOURCE=payload` (default) or `local` picks the source in `index.ts`. The local adapter and `local-data` are kept: they are the input of `scripts/migrate-content.ts`, a source an operator can switch to by hand when the database is unavailable (nothing falls back automatically), and the reference for the HTML parity check.
 - Reads are cached with `unstable_cache` under the tags in `src/lib/content/tags.ts` (plus `media`), which the Payload hooks revalidate, so the public pages stay static and only an edit causes a database read. `cacheComponents` / `'use cache'` was tried first and rejected: it refuses the Spotify routes' `revalidate` export and would force Suspense boundaries around the footer clock and every client hook.
 - In Next.js draft mode (`/api/draft`, owner session required) the adapter reads drafts uncached, for Live Preview.
 - Admin redirects are looked up in `src/lib/content/redirects.ts` only when a URL would 404 (a catch-all route, and the post page for an unknown slug), from one list cached under the `redirects` tag.

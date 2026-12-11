@@ -44,7 +44,8 @@ const readRedirects = unstable_cache(
     return map;
   },
   ['content', 'redirects'],
-  { tags: [CONTENT_TAGS.redirects] },
+  // Targets hold post slugs, so renaming a post must refresh them too.
+  { tags: [CONTENT_TAGS.redirects, CONTENT_TAGS.posts] },
 );
 
 /** Where `path` should redirect to, if an admin redirect exists for it. */
@@ -53,7 +54,12 @@ export const findRedirect = async (path: string): Promise<string | undefined> =>
 
 /** Redirects (308) when a redirect exists for `path`, otherwise renders the 404 page. */
 export const redirectOrNotFound = async (path: string): Promise<never> => {
-  const target = await findRedirect(path);
+  // CONTENT_SOURCE=local must work without the database, and a failed lookup is only a missed
+  // redirect: the visitor still gets the 404 they would have had without one.
+  const target =
+    process.env.CONTENT_SOURCE === 'local'
+      ? undefined
+      : await findRedirect(path).catch(() => undefined);
   if (target) permanentRedirect(target);
   notFound();
 };

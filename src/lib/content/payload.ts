@@ -119,8 +119,9 @@ const toGalleryItem = (doc: GalleryItemDoc): GalleryItem => ({
 const toPostSummary = (doc: PostDoc): PostSummary => ({
   slug: doc.slug,
   title: doc.title,
-  // Stored at noon UTC, so the date part is the day that was picked.
-  publishedAt: doc.publishedAt.slice(0, 10),
+  // Stored at noon UTC, so the date part is the day that was picked. A draft can be saved
+  // before the date is filled in.
+  publishedAt: doc.publishedAt?.slice(0, 10) ?? '',
   summary: doc.summary,
   language: doc.language === 'id' ? 'id' : 'en',
   tags: doc.tags ?? [],

@@ -1,14 +1,13 @@
 import type React from 'react';
 import type { Metadata } from 'next';
 import { Figtree } from 'next/font/google';
-import { draftMode } from 'next/headers';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { JsonLd } from '@/components/common/json-ld';
 import { LivePreviewRefresh } from '@/components/common/live-preview-refresh';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
-import { getSiteSettings } from '@/lib/content';
+import { getSiteSettings, isPreview } from '@/lib/content';
 import type { SiteSettings } from '@/lib/content/types';
 import { getServerURL } from '@/lib/payload/server-url';
 import { siteURL } from '@/resources';
@@ -82,22 +81,13 @@ const buildSiteJsonLd = ({ person, contactLinks }: SiteSettings) => ({
   ],
 });
 
-// `draftMode()` throws where there is no request (static generation), and a build is never a preview.
-const isDraftMode = async () => {
-  try {
-    return (await draftMode()).isEnabled;
-  } catch {
-    return false;
-  }
-};
-
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const settings = await getSiteSettings();
-  const draft = await isDraftMode();
+  const draft = await isPreview();
 
   return (
     <html
