@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { CmsImage } from '@/components/common/cms-image';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { Section } from '@/components/common/section';
 import type { MediaRef, Work } from '@/lib/content/types';
 import { ViewAnimation } from '@/providers/view-animation';
@@ -93,9 +94,12 @@ export function HighlightedWorksView({
                 </div>
 
                 <div className="flex items-start justify-between gap-4 px-1">
-                  <h3 className="line-clamp-2 min-w-0 font-mono text-lg leading-tight font-medium break-words decoration-1 underline-offset-4 group-hover:underline">
-                    {work.title}
-                  </h3>
+                  <div className="flex min-w-0 flex-col items-start gap-1">
+                    {work.draft && <DraftBadge />}
+                    <h3 className="line-clamp-2 min-w-0 font-mono text-lg leading-tight font-medium break-words decoration-1 underline-offset-4 group-hover:underline">
+                      {work.title}
+                    </h3>
+                  </div>
                   <div className="text-muted-foreground pt-1 font-mono text-xs whitespace-nowrap tabular-nums">
                     {work.year}
                   </div>

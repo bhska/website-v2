@@ -61,4 +61,4 @@ The stable URL segment of a Post or Work. Changing it leaves a redirect from the
 _Avoid_: Permalink, handle
 
 **Live Preview**:
-The admin view that shows the public page of a Post or Work beside its form at mobile and desktop widths. It shows the unsaved draft: the iframe goes through `/api/draft`, which turns on Next.js draft mode for the signed-in owner, and the page refreshes when the editor saves or autosaves.
+The admin view that shows the public page of a Post or Work beside its form at mobile and desktop widths. It shows the unsaved draft: the iframe goes through `/api/draft`, which turns on Next.js draft mode for the signed-in owner, and the page refreshes when the editor saves or autosaves. Draft mode then stays on in that browser for the rest of the session, on every page: a bar at the bottom of the page says so and links to `/api/draft/disable`, and lists mark entries that were never published with a Draft badge. Feeds and the sitemap never list drafts.

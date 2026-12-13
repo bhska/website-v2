@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { CmsImage } from '@/components/common/cms-image';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { JsonLd } from '@/components/common/json-ld';
 import { Section } from '@/components/common/section';
 import { Button } from '@/components/ui/button';
@@ -124,6 +125,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
           </Button>
 
           <div className="flex flex-col gap-4 py-3">
+            {work.draft && <DraftBadge />}
             <h1 className="font-mono text-2xl font-medium sm:text-4xl">{work.title}</h1>
 
             <dl className="flex flex-wrap gap-x-10 gap-y-4">

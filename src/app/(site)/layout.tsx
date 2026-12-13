@@ -6,6 +6,7 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { JsonLd } from '@/components/common/json-ld';
 import { LivePreviewRefresh } from '@/components/common/live-preview-refresh';
+import { PreviewBar } from '@/components/common/preview-bar';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@vercel/analytics/react';
 import { getSiteSettings, isPreview, listUsesItems } from '@/lib/content';
@@ -135,7 +136,13 @@ export default async function RootLayout({
         </main>
         <Footer />
         <Toaster />
-        {draft ? <LivePreviewRefresh serverURL={getServerURL()} /> : null}
+        {/* Draft mode only, so the public pages stay static. */}
+        {draft ? (
+          <>
+            <PreviewBar />
+            <LivePreviewRefresh serverURL={getServerURL()} />
+          </>
+        ) : null}
         <Analytics />
         <SpeedInsights />
         <OpenObserveRum />

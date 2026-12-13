@@ -11,6 +11,7 @@ import {
   truncateDescription,
 } from '@/lib/seo';
 import { JsonLd } from '@/components/common/json-ld';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { formatDate } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -135,7 +136,10 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
               <h1 className="font-mono text-2xl font-medium break-words sm:text-4xl">
                 {post.title}
               </h1>
-              <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
+              <span className="flex items-center gap-2">
+                {post.draft && <DraftBadge />}
+                {post.publishedAt && formatDate(post.publishedAt)}
+              </span>
               {tags.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label="Tags">
                   {tags.map((tag) => (

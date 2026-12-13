@@ -36,8 +36,9 @@ export async function GET() {
     getSiteSettings(),
   ]);
 
-  // A draft saved without a date has none yet; it is not published either, but skip it anyway.
-  const dated = posts.filter((post) => post.publishedAt);
+  // Never list a draft, even when the feed is read in draft mode (the owner's browser after
+  // Live Preview): a feed reader would keep it. A draft can also have no date yet.
+  const dated = posts.filter((post) => post.publishedAt && !post.draft);
 
   const items = dated.map((post) => {
     const link = absoluteUrl(`/blog/${post.slug}`);

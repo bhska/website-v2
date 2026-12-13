@@ -62,7 +62,7 @@ const formatMonth = (iso: string) => {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 };
 
-const toWork = (doc: WorkDoc): Work => ({
+const toWork = (doc: WorkDoc, unpublished = false): Work => ({
   slug: doc.slug,
   title: doc.title,
   description: doc.description,
@@ -77,6 +77,7 @@ const toWork = (doc: WorkDoc): Work => ({
   }),
   url: doc.url || undefined,
   highlighted: doc.highlighted === true,
+  ...(unpublished && { draft: true }),
 });
 
 const toExperience = (doc: ExperienceDoc, index: number): Experience => ({
@@ -127,7 +128,7 @@ const toUsesItem = (doc: UsesItemDoc): UsesItem => ({
   image: toMediaRef(doc.image),
 });
 
-const toPostSummary = (doc: PostDoc): PostSummary => ({
+const toPostSummary = (doc: PostDoc, unpublished = false): PostSummary => ({
   slug: doc.slug,
   title: doc.title,
   // Stored at noon UTC, so the date part is the day that was picked. A draft can be saved
@@ -137,10 +138,11 @@ const toPostSummary = (doc: PostDoc): PostSummary => ({
   language: doc.language === 'id' ? 'id' : 'en',
   tags: doc.tags ?? [],
   image: toMediaRef(doc.image),
+  ...(unpublished && { draft: true }),
 });
 
-const toPost = (doc: PostDoc): Post => ({
-  ...toPostSummary(doc),
+const toPost = (doc: PostDoc, unpublished = false): Post => ({
+  ...toPostSummary(doc, unpublished),
   body: { format: 'richtext', document: toRichTextDocument(doc.body as never) },
 });
 
@@ -177,6 +179,33 @@ const buildReaders = (draft: boolean) => {
     return result.docs as T[];
   };
 
+  // Draft reads return the latest version of every entry, published or not. The ids of the
+  // entries that have a published version let the pages mark the others as drafts. A draft
+  // saved on top of a published entry leaves the published row in place, so it counts as
+  // published. Published reads only ever see published entries: no lookup, nothing marked.
+  const findPublishedIds = async (
+    collection: 'works' | 'posts',
+  ): Promise<Set<WorkDoc['id'] | PostDoc['id']> | null> => {
+    if (!draft) return null;
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection,
+      depth: 0,
+      overrideAccess: true,
+      draft: false,
+      pagination: false,
+      limit: 0,
+      where: { _status: { equals: 'published' } },
+      select: { slug: true },
+    });
+    return new Set(result.docs.map((doc) => doc.id));
+  };
+
+  const isUnpublished = (
+    published: Set<WorkDoc['id'] | PostDoc['id']> | null,
+    doc: { id: WorkDoc['id'] | PostDoc['id'] },
+  ) => published !== null && !published.has(doc.id);
+
   return {
     async siteSettings(): Promise<SiteSettings> {
       const payload = await getPayload({ config });
@@ -207,7 +236,11 @@ const buildReaders = (draft: boolean) => {
     },
 
     async works(): Promise<Work[]> {
-      return (await find<WorkDoc>('works', { sort: 'order' })).map(toWork);
+      const [docs, published] = await Promise.all([
+        find<WorkDoc>('works', { sort: 'order' }),
+        findPublishedIds('works'),
+      ]);
+      return docs.map((doc) => toWork(doc, isUnpublished(published, doc)));
     },
 
     async experiences(): Promise<Experience[]> {
@@ -231,16 +264,23 @@ const buildReaders = (draft: boolean) => {
     },
 
     async posts(): Promise<PostSummary[]> {
-      return (await find<PostDoc>('posts', { sort: '-publishedAt' })).map(toPostSummary);
+      const [docs, published] = await Promise.all([
+        find<PostDoc>('posts', { sort: '-publishedAt' }),
+        findPublishedIds('posts'),
+      ]);
+      return docs.map((doc) => toPostSummary(doc, isUnpublished(published, doc)));
     },
 
     async post(slug: string): Promise<Post | null> {
-      const [doc] = await find<PostDoc>('posts', {
-        sort: '-publishedAt',
-        where: { slug: { equals: slug } },
-        limit: 1,
-      });
-      return doc ? toPost(doc) : null;
+      const [[doc], published] = await Promise.all([
+        find<PostDoc>('posts', {
+          sort: '-publishedAt',
+          where: { slug: { equals: slug } },
+          limit: 1,
+        }),
+        findPublishedIds('posts'),
+      ]);
+      return doc ? toPost(doc, isUnpublished(published, doc)) : null;
     },
   };
 };

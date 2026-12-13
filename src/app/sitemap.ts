@@ -6,11 +6,14 @@ import { routes as routesConfig, siteURL } from '@/resources';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildDate = new Date().toISOString().split('T')[0];
 
-  const [allPosts, works, usesItems] = await Promise.all([
+  const [listedPosts, listedWorks, usesItems] = await Promise.all([
     listPosts(),
     listWorks(),
     listUsesItems(),
   ]);
+  // Drafts only show up in draft mode (the owner's browser after Live Preview); never list them.
+  const allPosts = listedPosts.filter((post) => !post.draft);
+  const works = listedWorks.filter((work) => !work.draft);
 
   const routes = Object.keys(routesConfig)
     .filter((route) => routesConfig[route])
