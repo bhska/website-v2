@@ -1,5 +1,9 @@
 import { Section } from '@/components/common/section';
+import type { Metadata } from 'next';
 import { ViewAnimation } from '@/providers/view-animation';
+
+// For a `notFound()` rendered inside the site layout, which applies the title template.
+export const metadata: Metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
