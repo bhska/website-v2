@@ -34,6 +34,11 @@ function WorkCover({ media, title }: { media: MediaRef; title: string }) {
   );
 }
 
+// A draft work in Live Preview may have no slug yet, so no page of its own: open it in the work
+// list instead, which matches `?project=` against the title too.
+const workHref = (work: Work) =>
+  work.slug ? `/work/${work.slug}` : `/work?project=${encodeURIComponent(work.title)}`;
+
 type HighlightedWorksViewProps = {
   works: Work[];
   className?: string;
@@ -73,14 +78,14 @@ export function HighlightedWorksView({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {highlightedWorks.map((work, index) => (
             <ViewAnimation
-              key={work.slug}
+              key={work.slug || work.title}
               initial={{ opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               delay={Math.min(index, 5) * 0.05}
               className="group flex cursor-pointer flex-col gap-3"
             >
-              <Link href={`/work/${work.slug}`} className="block space-y-3">
+              <Link href={workHref(work)} className="block space-y-3">
                 <div className="bg-muted relative aspect-video overflow-hidden border">
                   {work.images[0] ? (
                     <WorkCover media={work.images[0]} title={work.title} />

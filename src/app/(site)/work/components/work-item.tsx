@@ -175,9 +175,12 @@ const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, description, images, 
         ))}
       </div>
 
-      <Link href={`/work/${slug}`} className="mt-2 inline-block text-blue-500 hover:underline">
-        View project
-      </Link>
+      {/* A draft work in Live Preview may have no slug yet, so no page to link to. */}
+      {slug && (
+        <Link href={`/work/${slug}`} className="mt-2 inline-block text-blue-500 hover:underline">
+          View project
+        </Link>
+      )}
     </div>
   );
 };
