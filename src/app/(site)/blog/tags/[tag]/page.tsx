@@ -8,7 +8,7 @@ import { Section } from '@/components/common/section';
 import { Button } from '@/components/ui/button';
 import { listPosts } from '@/lib/content';
 import { collectTags, tagSlug } from '@/lib/post-tags';
-import { absoluteUrl, pageMetadata, PERSON_ID } from '@/lib/seo';
+import { absoluteUrl, NOT_FOUND_METADATA, pageMetadata, PERSON_ID } from '@/lib/seo';
 import { ViewAnimation } from '@/providers/view-animation';
 import { Posts } from '../../components/posts';
 
@@ -29,7 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tag } = await params;
   const entry = await findTag(tag);
-  if (!entry) return {};
+  if (!entry) return NOT_FOUND_METADATA;
 
   return pageMetadata({
     title: `Posts tagged ${entry.label}`,

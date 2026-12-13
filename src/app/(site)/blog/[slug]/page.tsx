@@ -5,6 +5,7 @@ import { relatedPosts, tagPath, uniqueTags } from '@/lib/post-tags';
 import {
   absoluteUrl,
   FEED_ALTERNATES,
+  NOT_FOUND_METADATA,
   ogImagePath,
   PERSON_ID,
   SITE_TITLE_SUFFIX,
@@ -47,7 +48,7 @@ export async function generateMetadata({
   const post = await getPost(slug);
 
   if (!post) {
-    return {};
+    return NOT_FOUND_METADATA;
   }
 
   const { title, publishedAt: publishedTime, summary, language } = post;

@@ -12,6 +12,7 @@ import type { Work } from '@/lib/content/types';
 import {
   absoluteUrl,
   FEED_ALTERNATES,
+  NOT_FOUND_METADATA,
   ogImagePath,
   PERSON_ID,
   SITE_TITLE_SUFFIX,
@@ -35,7 +36,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const work = await findWork(slug);
-  if (!work) return {};
+  if (!work) return NOT_FOUND_METADATA;
 
   const description = truncateDescription(work.description);
   const path = `/work/${work.slug}`;
