@@ -103,7 +103,8 @@ jobs:
           # (Spotify, Better Stack, ...) are not available here.
           SKIP_ENV_VALIDATION: '1'
       - name: Upload report
-        if: always()
+        # Only migrate-content writes the report; the other tasks print to the log.
+        if: always() && inputs.task == 'migrate-content'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: migration-report

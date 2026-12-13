@@ -40,11 +40,21 @@ let failed = false;
 const same = (a: string | null | undefined, b: string) =>
   (a ?? '').replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();
 
-type LexicalNode = { text?: string; children?: LexicalNode[] };
+type LexicalNode = { type?: string; text?: string; format?: number; children?: LexicalNode[] };
+const paragraphsOf = (value: unknown) =>
+  (value as { root?: LexicalNode } | null)?.root?.children ?? [];
 const plainText = (value: unknown): string =>
-  ((value as { root?: LexicalNode } | null)?.root?.children ?? [])
+  paragraphsOf(value)
     .map((paragraph) => (paragraph.children ?? []).map((node) => node.text ?? '').join(''))
     .join('\n\n');
+// The migrated descriptions are paragraphs of unformatted text. Anything else (bold, a link, a
+// heading) was added in the admin, even when the words still match.
+const isPlain = (value: unknown) =>
+  paragraphsOf(value).every(
+    (paragraph) =>
+      paragraph.type === 'paragraph' &&
+      (paragraph.children ?? []).every((node) => node.type === 'text' && !node.format),
+  );
 // The local experiences hold plain paragraphs only, the same shape plainText reads.
 const seedText = (document: RichTextDocument) => plainText(document);
 
@@ -119,7 +129,14 @@ const createWork = async () => {
 
 const updateExperiences = async () => {
   const { docs } = await withRetries('experiences', () =>
-    payload.find({ collection: 'experiences', limit: 0, pagination: false, depth: 0, ...write }),
+    payload.find({
+      collection: 'experiences',
+      limit: 0,
+      pagination: false,
+      depth: 0,
+      select: { organization: true, description: true },
+      ...write,
+    }),
   );
   for (const [organization, old] of Object.entries(previous.experiences)) {
     const seed = experienceSeeds.find((experience) => experience.organization === organization);
@@ -130,8 +147,9 @@ const updateExperiences = async () => {
       continue;
     }
     const label = `experience ${organization}`;
-    if (decide(label, plainText(doc.description), old, seedText(seed.description)) !== 'update')
-      continue;
+    // A formatted description counts as edited: it no longer reads as plain text alone.
+    const stored = isPlain(doc.description) ? plainText(doc.description) : `(formatted) ${old}`;
+    if (decide(label, stored, old, seedText(seed.description)) !== 'update') continue;
     if (dryRun) continue;
     await withRetries(label, () =>
       payload.update({
@@ -145,31 +163,39 @@ const updateExperiences = async () => {
 };
 
 const updateWorks = async () => {
-  for (const [title, old] of Object.entries(previous.works)) {
-    const seed = workSeeds.find((work) => work.title === title);
-    const { docs } = await withRetries(title, () =>
+  const findWork = (title: string, draft: boolean) =>
+    withRetries(title, () =>
       payload.find({
         collection: 'works',
         where: { title: { equals: title } },
         limit: 1,
         depth: 0,
         pagination: false,
+        draft,
+        select: { description: true },
         ...write,
       }),
     );
-    const doc = docs[0];
-    if (!seed || !doc) {
+  for (const [title, old] of Object.entries(previous.works)) {
+    const seed = workSeeds.find((work) => work.title === title);
+    const published = (await findWork(title, false)).docs[0];
+    // With draft: true Payload returns the newest version, a pending draft if there is one.
+    const latest = (await findWork(title, true)).docs[0];
+    if (!seed || !published || !latest) {
       skipped.push(`work ${title}`);
       console.log(`  skip ${title}: not found`);
       continue;
     }
     const label = `work ${title}`;
-    if (decide(label, doc.description, old, seed.description) !== 'update' || dryRun) continue;
+    // An unpublished edit in the admin counts as an edit: publishing over it would drop it.
+    const stored = same(latest.description, published.description)
+      ? published.description
+      : `(pending draft) ${latest.description}`;
+    if (decide(label, stored, old, seed.description) !== 'update' || dryRun) continue;
     await withRetries(label, () =>
       payload.update({
         collection: 'works',
-        id: doc.id,
-        // Publishes the new text; a pending draft of the work, if any, is replaced.
+        id: published.id,
         data: { description: seed.description, _status: 'published' } as never,
         ...write,
       }),
