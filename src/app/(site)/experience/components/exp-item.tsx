@@ -30,25 +30,11 @@ export default function ExpItem({
 }: ExpItemProps) {
   return (
     <Section className="grid items-start border-none lg:grid-cols-2">
-      {/* Stacked (below lg) the organisation always comes first, then its description. */}
-      <div className={cn('order-last', position === 'normal' ? 'lg:order-last' : 'lg:order-first')}>
-        <ViewAnimation
-          initial={{ opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          delay={0.04}
-          viewport={{ once: true }}
-          className={cn('flex h-full flex-col items-start justify-between gap-4 p-6', 'sm:p-8')}
-        >
-          <div className="flex flex-col gap-2">
-            <div className="prose [&_a]:no-underline">{description}</div>
-          </div>
-        </ViewAnimation>
-      </div>
+      {/* The organisation comes first in the DOM, so stacked (below lg), and for keyboard and
+          screen-reader order, it is read before its description. Side by side, 'reverse' moves
+          it to the right column. */}
       <div
-        className={cn(
-          'bg-dashed order-first size-full p-8 pb-0',
-          position === 'normal' ? 'lg:order-first' : 'lg:order-last',
-        )}
+        className={cn('bg-dashed size-full p-8 pb-0', position === 'reverse' && 'lg:order-last')}
       >
         <ViewAnimation
           initial={{ opacity: 0 }}
@@ -89,6 +75,19 @@ export default function ExpItem({
                 ))}
               </div>
             </div>
+          </div>
+        </ViewAnimation>
+      </div>
+      <div>
+        <ViewAnimation
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          delay={0.04}
+          viewport={{ once: true }}
+          className={cn('flex h-full flex-col items-start justify-between gap-4 p-6', 'sm:p-8')}
+        >
+          <div className="flex flex-col gap-2">
+            <div className="prose [&_a]:no-underline">{description}</div>
           </div>
         </ViewAnimation>
       </div>
