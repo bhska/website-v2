@@ -22,7 +22,8 @@ const publicPath = async (target: string): Promise<string> => {
   const tag = pathname.match(/^\/blog\/tags\/([^/]+)\/?$/)?.[1];
   if (tag) {
     const tags = collectTags(await listPublishedPosts());
-    return tags.some((entry) => entry.slug === tag) ? target : '/blog';
+    const slug = decodeSegment(tag);
+    return tags.some((entry) => entry.slug === slug) ? target : '/blog';
   }
 
   const post = pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
@@ -42,5 +43,10 @@ const publicPath = async (target: string): Promise<string> => {
 export const GET = async (request: NextRequest) => {
   (await draftMode()).disable();
   const target = safeRedirectPath(request.nextUrl.searchParams.get('path')) ?? '/';
-  redirect(await publicPath(target));
+  // Leaving preview must always work: if the lookup fails, fall back to the home page.
+  const destination = await publicPath(target).catch((error: unknown) => {
+    console.error('Exit preview: could not check %s', target, error);
+    return '/';
+  });
+  redirect(destination);
 };
