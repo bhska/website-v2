@@ -1,8 +1,9 @@
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-// Marks a Post or Work that has never been published. Only drafts carry `draft: true`, and
-// only in draft mode (Live Preview, or the owner's browser after it), so visitors never see it.
+// Marks a Post or Work with no published version, which visitors cannot see. Only such entries
+// carry `draft: true`, and only in draft mode (Live Preview, or the owner's browser after it),
+// so visitors never see the badge.
 export const DraftBadge = ({ className }: { className?: string }) => (
   <Badge
     variant="outline"

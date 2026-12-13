@@ -179,14 +179,17 @@ const buildReaders = (draft: boolean) => {
     return result.docs as T[];
   };
 
-  // Draft reads return the latest version of every entry, published or not. The ids of the
-  // entries that have a published version let the pages mark the others as drafts. A draft
-  // saved on top of a published entry leaves the published row in place, so it counts as
-  // published. Published reads only ever see published entries: no lookup, nothing marked.
+  // Draft reads return the latest version of each entry, published or not, so they cannot
+  // tell which entries visitors see. That is the main row's status: a draft saved on top of a
+  // published entry only adds a version and leaves the main row published, and unpublishing
+  // sets it back to draft. So read the main rows of just these entries (`draft: false`) and keep
+  // the published ones; the others get a Draft badge. Published reads never mark anything.
   const findPublishedIds = async (
     collection: 'works' | 'posts',
+    docs: { id: WorkDoc['id'] | PostDoc['id'] }[],
   ): Promise<Set<WorkDoc['id'] | PostDoc['id']> | null> => {
     if (!draft) return null;
+    if (docs.length === 0) return new Set();
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection,
@@ -195,8 +198,11 @@ const buildReaders = (draft: boolean) => {
       draft: false,
       pagination: false,
       limit: 0,
-      where: { _status: { equals: 'published' } },
-      select: { slug: true },
+      where: {
+        and: [{ id: { in: docs.map((doc) => doc.id) } }, { _status: { equals: 'published' } }],
+      },
+      // Only the id is needed; without a select every row would come back whole, bodies included.
+      select: { _status: true },
     });
     return new Set(result.docs.map((doc) => doc.id));
   };
@@ -236,10 +242,8 @@ const buildReaders = (draft: boolean) => {
     },
 
     async works(): Promise<Work[]> {
-      const [docs, published] = await Promise.all([
-        find<WorkDoc>('works', { sort: 'order' }),
-        findPublishedIds('works'),
-      ]);
+      const docs = await find<WorkDoc>('works', { sort: 'order' });
+      const published = await findPublishedIds('works', docs);
       return docs.map((doc) => toWork(doc, isUnpublished(published, doc)));
     },
 
@@ -264,23 +268,19 @@ const buildReaders = (draft: boolean) => {
     },
 
     async posts(): Promise<PostSummary[]> {
-      const [docs, published] = await Promise.all([
-        find<PostDoc>('posts', { sort: '-publishedAt' }),
-        findPublishedIds('posts'),
-      ]);
+      const docs = await find<PostDoc>('posts', { sort: '-publishedAt' });
+      const published = await findPublishedIds('posts', docs);
       return docs.map((doc) => toPostSummary(doc, isUnpublished(published, doc)));
     },
 
     async post(slug: string): Promise<Post | null> {
-      const [[doc], published] = await Promise.all([
-        find<PostDoc>('posts', {
-          sort: '-publishedAt',
-          where: { slug: { equals: slug } },
-          limit: 1,
-        }),
-        findPublishedIds('posts'),
-      ]);
-      return doc ? toPost(doc, isUnpublished(published, doc)) : null;
+      const [doc] = await find<PostDoc>('posts', {
+        sort: '-publishedAt',
+        where: { slug: { equals: slug } },
+        limit: 1,
+      });
+      if (!doc) return null;
+      return toPost(doc, isUnpublished(await findPublishedIds('posts', [doc]), doc));
     },
   };
 };
