@@ -1,19 +1,17 @@
 import type { MetadataRoute } from 'next';
-import { listPosts, listUsesItems, listWorks } from '@/lib/content';
+import { listPublishedPosts, listPublishedWorks, listUsesItems } from '@/lib/content';
 import { collectTags } from '@/lib/post-tags';
 import { routes as routesConfig, siteURL } from '@/resources';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildDate = new Date().toISOString().split('T')[0];
 
-  const [listedPosts, listedWorks, usesItems] = await Promise.all([
-    listPosts(),
-    listWorks(),
+  // Published posts and works only, even in draft mode (the owner's browser after Live Preview).
+  const [allPosts, works, usesItems] = await Promise.all([
+    listPublishedPosts(),
+    listPublishedWorks(),
     listUsesItems(),
   ]);
-  // Drafts only show up in draft mode (the owner's browser after Live Preview); never list them.
-  const allPosts = listedPosts.filter((post) => !post.draft);
-  const works = listedWorks.filter((work) => !work.draft);
 
   const routes = Object.keys(routesConfig)
     .filter((route) => routesConfig[route])
