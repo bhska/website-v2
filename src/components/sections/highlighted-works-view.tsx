@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { CmsImage } from '@/components/common/cms-image';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { Section } from '@/components/common/section';
 import type { MediaRef, Work } from '@/lib/content/types';
 import { ViewAnimation } from '@/providers/view-animation';
@@ -32,6 +33,11 @@ function WorkCover({ media, title }: { media: MediaRef; title: string }) {
     </div>
   );
 }
+
+// A draft work in Live Preview may have no slug yet, so no page of its own: open it in the work
+// list instead, which matches `?project=` against the title too.
+const workHref = (work: Work) =>
+  work.slug ? `/work/${work.slug}` : `/work?project=${encodeURIComponent(work.title)}`;
 
 type HighlightedWorksViewProps = {
   works: Work[];
@@ -72,20 +78,20 @@ export function HighlightedWorksView({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {highlightedWorks.map((work, index) => (
             <ViewAnimation
-              key={work.slug}
+              key={work.slug || work.title}
               initial={{ opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               delay={Math.min(index, 5) * 0.05}
               className="group flex cursor-pointer flex-col gap-3"
             >
-              <Link href={`/work/${work.slug}`} className="block space-y-3">
+              <Link href={workHref(work)} className="block space-y-3">
                 <div className="bg-muted relative aspect-video overflow-hidden border">
                   {work.images[0] ? (
                     <WorkCover media={work.images[0]} title={work.title} />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <p className="text-sm text-neutral-500">
+                    <div className="flex h-full w-full items-center justify-center px-4">
+                      <p className="text-center text-sm text-neutral-500">
                         No photos added yet. Due to NDA or will be updated periodically.
                       </p>
                     </div>
@@ -93,9 +99,12 @@ export function HighlightedWorksView({
                 </div>
 
                 <div className="flex items-start justify-between gap-4 px-1">
-                  <h3 className="line-clamp-2 min-w-0 font-mono text-lg leading-tight font-medium break-words decoration-1 underline-offset-4 group-hover:underline">
-                    {work.title}
-                  </h3>
+                  <div className="flex min-w-0 flex-col items-start gap-1">
+                    {work.draft && <DraftBadge />}
+                    <h3 className="line-clamp-2 min-w-0 font-mono text-lg leading-tight font-medium break-words decoration-1 underline-offset-4 group-hover:underline">
+                      {work.title}
+                    </h3>
+                  </div>
                   <div className="text-muted-foreground pt-1 font-mono text-xs whitespace-nowrap tabular-nums">
                     {work.year}
                   </div>

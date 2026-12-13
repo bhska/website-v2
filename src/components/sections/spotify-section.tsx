@@ -268,7 +268,7 @@ export const SpotifySection = () => {
 
           {/* Now Playing */}
           <div className="flex flex-col gap-3 px-6 md:px-10">
-            <span className="text-muted-foreground text-xs">Now Playing</span>
+            {!failed && <span className="text-muted-foreground text-xs">Now Playing</span>}
             {loading ? (
               <div className="flex items-center gap-4">
                 <div className="bg-muted size-16 animate-pulse rounded" />
@@ -323,12 +323,23 @@ export const SpotifySection = () => {
               </Link>
             ) : (
               <div className="flex items-center gap-4">
-                <div className="bg-muted/50 flex size-16 items-center justify-center rounded">
+                <div className="bg-muted/50 flex size-16 shrink-0 items-center justify-center rounded">
                   <SpotifyIcon className="size-8 text-[#1DB954]/20" />
                 </div>
-                <span className="text-muted-foreground text-xs">
-                  {failed ? "Couldn't reach Spotify" : 'Not playing'}
-                </span>
+                {failed ? (
+                  // Only the now-playing request failed; the other rows may still have data.
+                  // Explain why this row is empty instead of showing a bare error.
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-medium">
+                      Now playing is unavailable right now
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      It will show up here again soon.
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground text-xs">Not playing</span>
+                )}
               </div>
             )}
           </div>

@@ -98,8 +98,8 @@ const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, description, images, 
   return (
     <div className="flex flex-col rounded-md p-4 py-0">
       {isEmpty ? (
-        <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40">
-          <p className="text-sm text-neutral-500">
+        <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40 px-6">
+          <p className="text-center text-sm text-neutral-500">
             No photos added yet. Due to NDA or will be updated periodically.
           </p>
         </div>
@@ -175,9 +175,12 @@ const WorkCard: React.FC<WorkCardProps> = ({ data: { slug, description, images, 
         ))}
       </div>
 
-      <Link href={`/work/${slug}`} className="mt-2 inline-block text-blue-500 hover:underline">
-        View project
-      </Link>
+      {/* A draft work in Live Preview may have no slug yet, so no page to link to. */}
+      {slug && (
+        <Link href={`/work/${slug}`} className="mt-2 inline-block text-blue-500 hover:underline">
+          View project
+        </Link>
+      )}
     </div>
   );
 };

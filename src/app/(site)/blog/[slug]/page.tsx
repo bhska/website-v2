@@ -5,12 +5,14 @@ import { relatedPosts, tagPath, uniqueTags } from '@/lib/post-tags';
 import {
   absoluteUrl,
   FEED_ALTERNATES,
+  NOT_FOUND_METADATA,
   ogImagePath,
   PERSON_ID,
   SITE_TITLE_SUFFIX,
   truncateDescription,
 } from '@/lib/seo';
 import { JsonLd } from '@/components/common/json-ld';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { formatDate } from '@/lib/date';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +48,7 @@ export async function generateMetadata({
   const post = await getPost(slug);
 
   if (!post) {
-    return {};
+    return NOT_FOUND_METADATA;
   }
 
   const { title, publishedAt: publishedTime, summary, language } = post;
@@ -94,7 +96,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
 
   return (
     <>
-      <Section className="px-2 py-8">
+      <Section className="px-6 py-8">
         <ViewAnimation
           initial={{ opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -125,17 +127,20 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
               }}
             />
 
-            <Link href="/blog" className="w-max">
-              <Button variant="outline" size="sm" className="w-fit">
+            <Button asChild variant="outline" size="sm" className="w-fit">
+              <Link href="/blog">
                 <ArrowLeft />
                 Posts
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <div className="flex flex-col gap-3 py-3">
               <h1 className="font-mono text-2xl font-medium break-words sm:text-4xl">
                 {post.title}
               </h1>
-              <span>{post.publishedAt && formatDate(post.publishedAt)}</span>
+              <span className="flex items-center gap-2">
+                {post.draft && <DraftBadge />}
+                {post.publishedAt && formatDate(post.publishedAt)}
+              </span>
               {tags.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label="Tags">
                   {tags.map((tag) => (

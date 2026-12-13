@@ -1,4 +1,4 @@
-import { getPageCopy, getSiteSettings, listPosts } from '@/lib/content';
+import { getPageCopy, getSiteSettings, listPublishedPosts } from '@/lib/content';
 import { absoluteUrl } from '@/lib/seo';
 
 // Static like the pages: the content reads below are cached under the `posts`, `site-settings`
@@ -31,12 +31,14 @@ const toRfc822 = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`).toUTCStri
 
 export async function GET() {
   const [posts, copy, { person }] = await Promise.all([
-    listPosts(),
+    // Published only, even in draft mode (the owner's browser after Live Preview): a feed
+    // reader would keep a draft, or an unpublished edit of a published post.
+    listPublishedPosts(),
     getPageCopy('blog'),
     getSiteSettings(),
   ]);
 
-  // A draft saved without a date has none yet; it is not published either, but skip it anyway.
+  // Published posts always have a date; skip one without, in case.
   const dated = posts.filter((post) => post.publishedAt);
 
   const items = dated.map((post) => {

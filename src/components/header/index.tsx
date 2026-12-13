@@ -23,7 +23,7 @@ export const Header = ({ navigation }: HeaderProps) => {
 
   return (
     <>
-      <HeaderProvider className="bg-backdrop/30 fixed top-0 right-0 left-0 z-50 container mx-auto flex max-w-5xl items-center justify-between border-x-0 border-b px-4 py-2 backdrop-blur-sm sm:py-4 md:border-x md:border-b-0">
+      <HeaderProvider className="bg-backdrop/30 fixed top-0 right-0 left-0 z-50 container mx-auto flex max-w-5xl items-center justify-between border-b px-4 py-2 backdrop-blur-sm sm:border-x sm:border-b-0 sm:py-4">
         <div className="w-32">
           <ViewAnimation initial={{ opacity: 0, y: -8 }} whileInView={{ opacity: 1, y: 0 }}>
             <Link
@@ -79,10 +79,10 @@ export const Header = ({ navigation }: HeaderProps) => {
             <MobileMenuTrigger />
           </ViewAnimation>
         </div>
-        <div className="absolute -bottom-3 -left-3 z-50 hidden h-6 sm:block">
+        <div className="absolute -bottom-3 -left-3 z-50 hidden h-6 min-[67rem]:block">
           <Cross />
         </div>
-        <div className="absolute -right-3 -bottom-3 z-50 hidden h-6 sm:block">
+        <div className="absolute -right-3 -bottom-3 z-50 hidden h-6 min-[67rem]:block">
           <Cross />
         </div>
       </HeaderProvider>

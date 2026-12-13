@@ -1,5 +1,6 @@
 'use client';
 
+import { DraftBadge } from '@/components/common/draft-badge';
 import { Section } from '@/components/common/section';
 import WorkCard from './work-item';
 import type { Work } from '@/lib/content/types';
@@ -61,7 +62,10 @@ const WorkListContent = ({ works }: WorkListProps) => {
             <AccordionItem value={workKey(work)} key={workKey(work)} id={`work-${workKey(work)}`}>
               <AccordionTrigger className="px-5 font-mono">
                 <div className="flex w-full min-w-0 flex-col gap-2 md:grid md:grid-cols-[minmax(0,1fr)_12rem_7rem_3rem] md:gap-6">
-                  <div className="min-w-0 break-words">{work.title}</div>
+                  <div className="min-w-0 break-words">
+                    {work.title}
+                    {work.draft && <DraftBadge className="ml-2 align-middle" />}
+                  </div>
                   <div className="line-clamp-2 min-w-0 break-words" title={work.client}>
                     {work.client}
                   </div>

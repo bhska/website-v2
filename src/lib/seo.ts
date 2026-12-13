@@ -5,6 +5,11 @@ import { siteURL } from '@/resources';
 
 export const SITE_TITLE_SUFFIX = 'Bhaska';
 
+// Metadata for a URL that ends in a 404 (a page calling `notFound()`). The not-found files carry
+// the same title, but after hydration the browser shows the failing page's own metadata, so the
+// page has to name it too or the tab falls back to the site default.
+export const NOT_FOUND_METADATA = { title: 'Page not found' } as const;
+
 // JSON-LD node id of the site owner, referenced by posts as their author.
 export const PERSON_ID = `${siteURL}/#person`;
 

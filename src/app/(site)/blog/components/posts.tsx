@@ -36,10 +36,10 @@ export async function Posts({
         <div
           className={cn('relative grid grid-cols-1', columns !== '1' && `md:grid-cols-${columns}`)}
         >
-          <div className="absolute -top-3 -left-3 z-10 hidden h-6 sm:block">
+          <div className="absolute -top-3 -left-3 z-10 hidden h-6 min-[67rem]:block">
             <Cross />
           </div>
-          <div className="absolute -top-3 -right-3 z-10 hidden h-6 sm:block">
+          <div className="absolute -top-3 -right-3 z-10 hidden h-6 min-[67rem]:block">
             <Cross />
           </div>
 

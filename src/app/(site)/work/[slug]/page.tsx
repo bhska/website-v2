@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { CmsImage } from '@/components/common/cms-image';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { JsonLd } from '@/components/common/json-ld';
 import { Section } from '@/components/common/section';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import type { Work } from '@/lib/content/types';
 import {
   absoluteUrl,
   FEED_ALTERNATES,
+  NOT_FOUND_METADATA,
   ogImagePath,
   PERSON_ID,
   SITE_TITLE_SUFFIX,
@@ -34,7 +36,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const work = await findWork(slug);
-  if (!work) return {};
+  if (!work) return NOT_FOUND_METADATA;
 
   const description = truncateDescription(work.description);
   const path = `/work/${work.slug}`;
@@ -85,7 +87,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
   const path = `/work/${work.slug}`;
 
   return (
-    <Section className="px-2 py-8 sm:px-6">
+    <Section className="px-6 py-8">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -124,6 +126,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
           </Button>
 
           <div className="flex flex-col gap-4 py-3">
+            {work.draft && <DraftBadge />}
             <h1 className="font-mono text-2xl font-medium sm:text-4xl">{work.title}</h1>
 
             <dl className="flex flex-wrap gap-x-10 gap-y-4">
@@ -166,8 +169,8 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
               ))}
             </ul>
           ) : (
-            <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40">
-              <p className="text-sm text-neutral-500">
+            <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40 px-6">
+              <p className="text-center text-sm text-neutral-500">
                 No photos added yet. Due to NDA or will be updated periodically.
               </p>
             </div>

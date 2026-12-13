@@ -62,7 +62,7 @@ const formatMonth = (iso: string) => {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 };
 
-const toWork = (doc: WorkDoc): Work => ({
+const toWork = (doc: WorkDoc, unpublished = false): Work => ({
   slug: doc.slug,
   title: doc.title,
   description: doc.description,
@@ -77,6 +77,7 @@ const toWork = (doc: WorkDoc): Work => ({
   }),
   url: doc.url || undefined,
   highlighted: doc.highlighted === true,
+  ...(unpublished && { draft: true }),
 });
 
 const toExperience = (doc: ExperienceDoc, index: number): Experience => ({
@@ -127,7 +128,7 @@ const toUsesItem = (doc: UsesItemDoc): UsesItem => ({
   image: toMediaRef(doc.image),
 });
 
-const toPostSummary = (doc: PostDoc): PostSummary => ({
+const toPostSummary = (doc: PostDoc, unpublished = false): PostSummary => ({
   slug: doc.slug,
   title: doc.title,
   // Stored at noon UTC, so the date part is the day that was picked. A draft can be saved
@@ -137,10 +138,11 @@ const toPostSummary = (doc: PostDoc): PostSummary => ({
   language: doc.language === 'id' ? 'id' : 'en',
   tags: doc.tags ?? [],
   image: toMediaRef(doc.image),
+  ...(unpublished && { draft: true }),
 });
 
-const toPost = (doc: PostDoc): Post => ({
-  ...toPostSummary(doc),
+const toPost = (doc: PostDoc, unpublished = false): Post => ({
+  ...toPostSummary(doc, unpublished),
   body: { format: 'richtext', document: toRichTextDocument(doc.body as never) },
 });
 
@@ -177,6 +179,39 @@ const buildReaders = (draft: boolean) => {
     return result.docs as T[];
   };
 
+  // Draft reads return the latest version of each entry, published or not, so they cannot
+  // tell which entries visitors see. That is the main row's status: a draft saved on top of a
+  // published entry only adds a version and leaves the main row published, and unpublishing
+  // sets it back to draft. So read the main rows of just these entries (`draft: false`) and keep
+  // the published ones; the others get a Draft badge. Published reads never mark anything.
+  const findPublishedIds = async (
+    collection: 'works' | 'posts',
+    docs: { id: WorkDoc['id'] | PostDoc['id'] }[],
+  ): Promise<Set<WorkDoc['id'] | PostDoc['id']> | null> => {
+    if (!draft) return null;
+    if (docs.length === 0) return new Set();
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection,
+      depth: 0,
+      overrideAccess: true,
+      draft: false,
+      pagination: false,
+      limit: 0,
+      where: {
+        and: [{ id: { in: docs.map((doc) => doc.id) } }, { _status: { equals: 'published' } }],
+      },
+      // Only the id is needed; without a select every row would come back whole, bodies included.
+      select: { _status: true },
+    });
+    return new Set(result.docs.map((doc) => doc.id));
+  };
+
+  const isUnpublished = (
+    published: Set<WorkDoc['id'] | PostDoc['id']> | null,
+    doc: { id: WorkDoc['id'] | PostDoc['id'] },
+  ) => published !== null && !published.has(doc.id);
+
   return {
     async siteSettings(): Promise<SiteSettings> {
       const payload = await getPayload({ config });
@@ -207,7 +242,9 @@ const buildReaders = (draft: boolean) => {
     },
 
     async works(): Promise<Work[]> {
-      return (await find<WorkDoc>('works', { sort: 'order' })).map(toWork);
+      const docs = await find<WorkDoc>('works', { sort: 'order' });
+      const published = await findPublishedIds('works', docs);
+      return docs.map((doc) => toWork(doc, isUnpublished(published, doc)));
     },
 
     async experiences(): Promise<Experience[]> {
@@ -231,7 +268,9 @@ const buildReaders = (draft: boolean) => {
     },
 
     async posts(): Promise<PostSummary[]> {
-      return (await find<PostDoc>('posts', { sort: '-publishedAt' })).map(toPostSummary);
+      const docs = await find<PostDoc>('posts', { sort: '-publishedAt' });
+      const published = await findPublishedIds('posts', docs);
+      return docs.map((doc) => toPostSummary(doc, isUnpublished(published, doc)));
     },
 
     async post(slug: string): Promise<Post | null> {
@@ -240,7 +279,8 @@ const buildReaders = (draft: boolean) => {
         where: { slug: { equals: slug } },
         limit: 1,
       });
-      return doc ? toPost(doc) : null;
+      if (!doc) return null;
+      return toPost(doc, isUnpublished(await findPublishedIds('posts', [doc]), doc));
     },
   };
 };

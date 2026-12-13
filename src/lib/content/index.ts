@@ -54,5 +54,13 @@ export const listWorks = async ({ highlighted }: { highlighted?: boolean } = {})
     : works.filter((work) => work.highlighted === highlighted);
 };
 
+// Published content only, whatever the draft mode: for what must never carry a draft or an
+// unpublished edit (the RSS feed, the sitemap, and where Exit preview may land). Only posts and
+// works have drafts, so only they need it.
+const publishedSource = (): ContentSource => (useLocal ? localSource : payloadSource);
+export const listPublishedPosts = cache(async () => publishedSource().listPosts());
+export const getPublishedPost = cache(async (slug: string) => publishedSource().getPost(slug));
+export const listPublishedWorks = cache(async () => publishedSource().listWorks());
+
 // Whether the current request is a Live Preview. The layout uses it to mount the refresh listener.
 export const isPreview = async () => !useLocal && (await isDraftMode());

@@ -163,6 +163,9 @@ export type Work = {
   images: MediaRef[];
   url?: string;
   highlighted: boolean;
+  // Only in draft mode (Live Preview): true when the work has no published version, so visitors
+  // cannot see it. A published work with unpublished edits is not marked.
+  draft?: boolean;
 };
 
 export type Experience = {
@@ -228,6 +231,9 @@ export type PostSummary = {
   language: PostLanguage;
   tags: string[];
   image?: MediaRef;
+  // Only in draft mode (Live Preview): true when the post has no published version, so visitors
+  // cannot see it. A published post with unpublished edits is not marked.
+  draft?: boolean;
 };
 
 export type PostBody =

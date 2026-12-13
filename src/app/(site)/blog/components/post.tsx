@@ -1,6 +1,7 @@
 'use client';
 
 import { CmsImage } from '@/components/common/cms-image';
+import { DraftBadge } from '@/components/common/draft-badge';
 import { Badge } from '@/components/ui/badge';
 import type { PostSummary } from '@/lib/content/types';
 import { formatDate } from '@/lib/date';
@@ -39,7 +40,10 @@ export default function Post({ post, thumbnail }: PostProps) {
               {post.title}
             </Link>
           </h2>
-          <span className="text-xs">{post.publishedAt && formatDate(post.publishedAt, false)}</span>
+          <span className="flex items-center gap-2 text-xs">
+            {post.draft && <DraftBadge />}
+            {post.publishedAt && formatDate(post.publishedAt, false)}
+          </span>
           {tags.length > 0 && (
             <div className="relative z-10 flex flex-wrap justify-center gap-2">
               {tags.map((tag) => (
