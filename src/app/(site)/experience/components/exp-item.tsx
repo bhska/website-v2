@@ -30,7 +30,8 @@ export default function ExpItem({
 }: ExpItemProps) {
   return (
     <Section className="grid items-start border-none lg:grid-cols-2">
-      <div className={position === 'normal' ? 'lg:order-last' : 'lg:order-first'}>
+      {/* Stacked (below lg) the organisation always comes first, then its description. */}
+      <div className={cn('order-last', position === 'normal' ? 'lg:order-last' : 'lg:order-first')}>
         <ViewAnimation
           initial={{ opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -45,7 +46,7 @@ export default function ExpItem({
       </div>
       <div
         className={cn(
-          'bg-dashed size-full p-8 pb-0',
+          'bg-dashed order-first size-full p-8 pb-0',
           position === 'normal' ? 'lg:order-first' : 'lg:order-last',
         )}
       >

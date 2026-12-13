@@ -86,7 +86,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
   const path = `/work/${work.slug}`;
 
   return (
-    <Section className="px-2 py-8 sm:px-6">
+    <Section className="px-6 py-8">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -168,8 +168,8 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
               ))}
             </ul>
           ) : (
-            <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40">
-              <p className="text-sm text-neutral-500">
+            <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-neutral-300/20 bg-neutral-200/40 px-6">
+              <p className="text-center text-sm text-neutral-500">
                 No photos added yet. Due to NDA or will be updated periodically.
               </p>
             </div>

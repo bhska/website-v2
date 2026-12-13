@@ -85,8 +85,8 @@ export function HighlightedWorksView({
                   {work.images[0] ? (
                     <WorkCover media={work.images[0]} title={work.title} />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <p className="text-sm text-neutral-500">
+                    <div className="flex h-full w-full items-center justify-center px-4">
+                      <p className="text-center text-sm text-neutral-500">
                         No photos added yet. Due to NDA or will be updated periodically.
                       </p>
                     </div>

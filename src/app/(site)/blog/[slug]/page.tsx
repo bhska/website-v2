@@ -95,7 +95,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
 
   return (
     <>
-      <Section className="px-2 py-8">
+      <Section className="px-6 py-8">
         <ViewAnimation
           initial={{ opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -126,12 +126,12 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
               }}
             />
 
-            <Link href="/blog" className="w-max">
-              <Button variant="outline" size="sm" className="w-fit">
+            <Button asChild variant="outline" size="sm" className="w-fit">
+              <Link href="/blog">
                 <ArrowLeft />
                 Posts
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <div className="flex flex-col gap-3 py-3">
               <h1 className="font-mono text-2xl font-medium break-words sm:text-4xl">
                 {post.title}
