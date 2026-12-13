@@ -2,8 +2,8 @@
 //
 //   - Uses Items, one per technology in the works' tech stacks (src/lib/content/local-data/uses.ts),
 //     created by name. An item that already exists, however it was edited, is left untouched.
-//   - `person.bio` of Site Settings, set to the About page's hero description, only while the
-//     bio is empty.
+//   - `person.bio` of Site Settings, set to the short bio in src/lib/content/local-data/site.ts,
+//     only while the bio is empty.
 //
 // Nothing else is written or overwritten, so it is safe to run again and after admin edits.
 // It writes with revalidation off (there is no Next.js request here); a new deployment reads
@@ -13,7 +13,7 @@
 //   bun scripts/seed-uses-and-bio.ts             # seed
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { aboutHeroDescription, usesSeedItems as usesItems } from '@/lib/content/seed-data';
+import { bioSeed, usesSeedItems as usesItems } from '@/lib/content/seed-data';
 import { withRetries } from './migrate-content/media';
 
 const dryRun = process.argv.includes('--dry-run');
@@ -75,11 +75,7 @@ const seedBio = async () => {
     return;
   }
 
-  const about = await withRetries('page-copy', () =>
-    payload.findGlobal({ slug: 'page-copy', depth: 0, overrideAccess: true }),
-  );
-  const stored = about.about?.heroDescription?.trim();
-  const bio = stored && stored.length <= BIO_MAX_LENGTH ? stored : aboutHeroDescription.trim();
+  const bio = bioSeed.trim().slice(0, BIO_MAX_LENGTH);
 
   console.log(`Bio: ${dryRun ? 'would set' : 'setting'} "${bio.slice(0, 60)}..."`);
   if (dryRun) return;

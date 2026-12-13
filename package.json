@@ -15,6 +15,7 @@
     "seed:admin": "bun scripts/seed-admin.ts",
     "migrate:content": "bun scripts/migrate-content.ts",
     "seed:uses-and-bio": "bun scripts/seed-uses-and-bio.ts",
+    "update:copy": "bun scripts/update-copy.ts",
     "lint": "biome lint .",
     "format": "prettier --write ."
   },

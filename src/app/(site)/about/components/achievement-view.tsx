@@ -64,8 +64,8 @@ const AchievementView = ({ certificates }: AchievementViewProps) => {
               </h2>
 
               <p className="prose mt-4">
-                An ambitious scholar and lifelong learner, dedicated to the pursuit of personal and
-                academic achievement.
+                Courses and certifications I've completed, from networking and cloud to Android and
+                web development.
               </p>
             </div>
           </div>

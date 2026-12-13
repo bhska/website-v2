@@ -98,8 +98,7 @@ export const HomeGallery = ({ items }: HomeGalleryProps) => {
           )}
         >
           <span className="prose text-muted-foreground px-4 text-center text-sm">
-            A curated visual anthology capturing fragments and chronicles of my technological
-            odyssey.
+            Photos from competitions, community events and the teams I've worked with.
           </span>
           <Link
             href="/gallery"
