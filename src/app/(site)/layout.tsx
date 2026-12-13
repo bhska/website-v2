@@ -1,5 +1,6 @@
 import { NAV_LINKS_MAX } from '@/lib/limits';
 import type React from 'react';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Figtree } from 'next/font/google';
 import { Footer } from '@/components/footer';
@@ -138,10 +139,12 @@ export default async function RootLayout({
         </main>
         <Footer />
         <Toaster />
-        {/* Draft mode only, so the public pages stay static. */}
+        {/* Draft mode only: the preview bar and refresh listener are not rendered for public visitors. */}
         {draft ? (
           <>
-            <PreviewBar />
+            <Suspense fallback={null}>
+              <PreviewBar />
+            </Suspense>
             <LivePreviewRefresh serverURL={getServerURL()} />
           </>
         ) : null}

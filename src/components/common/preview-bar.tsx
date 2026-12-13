@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 
 // Whether the page is inside an iframe never changes while it is open, so nothing to subscribe to.
@@ -14,10 +14,14 @@ const isFramedOnServer = () => true;
 // every page until they leave it here (or close the browser: the cookie lasts the session).
 //
 // Hidden inside the Live Preview iframe, where the admin already says it is a preview and an
-// exit link would only break the preview. Only mounted in draft mode (see the site layout), so
-// the public pages stay static.
+// exit link would only break the preview. Only mounted in draft mode (see the site layout).
+// Exit returns to this URL, query included (a slugless draft work is `/work?project=...`);
+// /api/draft/disable sends the owner to the list instead when this entry is not published.
+// Uses search params, so the layout renders it inside a Suspense boundary.
 export const PreviewBar = () => {
   const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const current = query ? `${pathname}?${query}` : pathname;
   const framed = useSyncExternalStore(subscribe, isFramed, isFramedOnServer);
   if (framed) return null;
 
@@ -36,7 +40,7 @@ export const PreviewBar = () => {
         <span aria-hidden>·</span>
         {/* A full page load, not a client navigation: the route clears the draft mode cookie. */}
         <a
-          href={`/api/draft/disable?path=${encodeURIComponent(pathname)}`}
+          href={`/api/draft/disable?path=${encodeURIComponent(current)}`}
           className="underline underline-offset-4 hover:no-underline"
         >
           Exit preview
