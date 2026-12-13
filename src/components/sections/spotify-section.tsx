@@ -327,12 +327,14 @@ export const SpotifySection = () => {
                   <SpotifyIcon className="size-8 text-[#1DB954]/20" />
                 </div>
                 {failed ? (
-                  // The whole section is empty when Spotify cannot be reached (the other rows
-                  // hide themselves), so say so plainly instead of a bare error.
+                  // Only the now-playing request failed; the other rows may still have data.
+                  // Explain why this row is empty instead of showing a bare error.
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-sm font-medium">Spotify is unavailable right now</span>
+                    <span className="text-sm font-medium">
+                      Now playing is unavailable right now
+                    </span>
                     <span className="text-muted-foreground text-xs">
-                      What I'm listening to will show up here again soon.
+                      It will show up here again soon.
                     </span>
                   </div>
                 ) : (
