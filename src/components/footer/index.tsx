@@ -5,24 +5,16 @@ import { Status } from './status';
 export const Footer = () => (
   <footer
     className={cn(
-      'container mx-auto flex max-w-5xl flex-col gap-4 border-x p-4',
+      'container mx-auto flex max-w-5xl flex-col gap-4 p-4 sm:border-x',
       'sm:gap-16 sm:px-8 sm:py-8',
     )}
   >
     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-      <ViewAnimation
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        delay={0.08}
-      >
+      <ViewAnimation initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} delay={0.08}>
         <Status />
       </ViewAnimation>
 
-      <ViewAnimation
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        delay={0.1}
-      >
+      <ViewAnimation initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} delay={0.1}>
         <p className="text-muted-foreground text-xs whitespace-nowrap md:text-sm">
           &copy; {new Date().getFullYear()} Bhaska. All rights reserved.
         </p>

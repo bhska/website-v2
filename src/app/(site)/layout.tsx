@@ -129,9 +129,11 @@ export default async function RootLayout({
         <main className="flex flex-1 flex-col divide-y sm:border-b">
           {children}
           {/* Carries the container's side borders down to the footer on short pages.
-              -mt-px lets main's bottom border overlap the last divider when it has no height. */}
-          <div aria-hidden className="-mt-px flex-1">
-            <div className="container mx-auto h-full max-w-5xl sm:border-x" />
+              -mt-px lets main's bottom border overlap the last divider when it has no height.
+              The inner line is stretched by flex: main only grows through flex-1 inside a
+              min-height body, so its height is not definite and `h-full` would resolve to 0. */}
+          <div aria-hidden className="-mt-px flex flex-1">
+            <div className="container mx-auto max-w-5xl sm:border-x" />
           </div>
         </main>
         <Footer />

@@ -9,6 +9,9 @@ type SectionProps = HTMLAttributes<HTMLDivElement> & {
   showTopCross?: boolean;
 };
 
+// The corner crosses sit 12px outside the container. They show from 67rem (1072px), where the
+// 64rem container plus both crosses and a scrollbar fit; below that the container fills the
+// viewport and they would be cut in half at its edges (and widen the page by 12px).
 export const Cross = () => (
   <div className="relative h-6 w-6">
     <div className="bg-background absolute left-3 h-6 w-px" />
@@ -33,19 +36,19 @@ export const Section = ({ children, className, showTopCross, ...props }: Section
 
       {showTopCross && (
         <>
-          <div className="absolute -top-3 -left-3 z-10 hidden h-6 sm:block">
+          <div className="absolute -top-3 -left-3 z-10 hidden h-6 min-[67rem]:block">
             <Cross />
           </div>
-          <div className="absolute -top-3 -right-3 z-10 hidden h-6 sm:block">
+          <div className="absolute -top-3 -right-3 z-10 hidden h-6 min-[67rem]:block">
             <Cross />
           </div>
         </>
       )}
 
-      <div className="absolute -bottom-3 -left-3 z-10 hidden h-6 sm:block">
+      <div className="absolute -bottom-3 -left-3 z-10 hidden h-6 min-[67rem]:block">
         <Cross />
       </div>
-      <div className="absolute -right-3 -bottom-3 z-10 hidden h-6 sm:block">
+      <div className="absolute -right-3 -bottom-3 z-10 hidden h-6 min-[67rem]:block">
         <Cross />
       </div>
     </div>
