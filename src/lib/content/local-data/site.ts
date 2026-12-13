@@ -5,7 +5,9 @@ const lastName = 'Muhammad Bhaskarogra';
 const name = `${firstName} ${lastName}`;
 const role = 'Software Engineer';
 const aboutDescription =
-  'A curated assemblage of reflections, annotations, and musings chronicling my odyssey through an existence richly embroidered with technological fascination, robotic pursuits, athletic diversions, and interface artistry.';
+  "A bit about me: the competitions I've placed in, the certificates I've earned, and what I do outside of work, from robotics to sports and interface design.";
+const bio =
+  'Software engineer from Indonesia. I build web and mobile apps, from the interface to the server, and work on drones and robotics on the side.';
 
 export const person = {
   firstName,
@@ -13,7 +15,7 @@ export const person = {
   name,
   role,
   avatar: '/images/me-square.webp',
-  bio: aboutDescription,
+  bio,
   location: 'Asia/Jakarta', // Expecting the IANA time zone identifier, e.g., 'Europe/Vienna'
   languages: ['English', 'Bahasa'], // Leave the array empty if you don't want to display languages
 };
@@ -53,14 +55,13 @@ export const contactLinks = [
 
 export const siteSeo = {
   title: `${name} · ${role}`,
-  description: `Portfolio of ${name} (Bhaska), a software engineer at Lazuardy who builds web products, drones and robotics from Indonesia.`,
+  description: `Portfolio of ${name} (Bhaska), a software engineer from Indonesia who builds web and mobile apps, drones and robotics.`,
 };
 
 export const pageCopy = {
   home: {
     heroTitle: name,
-    heroDescription:
-      'An inquisitive software artisan and digital conjurer, passionately immersed in the intricate symphony of codecraft, perpetually driven by a relentless quest for computational elegance and interactive ingenuity.',
+    heroDescription: bio,
     seoTitle: siteSeo.title,
     seoDescription: siteSeo.description,
   },
@@ -74,38 +75,35 @@ export const pageCopy = {
   work: {
     heroTitle: 'Work',
     heroDescription:
-      'A compendium of inventive experiments, coded odysseys, and meticulously sculpted digital constructs reflecting my explorative forays into technological innovation.',
+      "Projects I've built for clients, competitions and myself: web and mobile apps, interface designs and an autonomous drone.",
     seoTitle: 'Work',
     seoDescription:
       'Selected projects by Azra Muhammad Bhaskarogra: web apps, experiments and digital products built for clients and for himself, from front-end to infrastructure.',
   },
   experience: {
     heroTitle: 'Experience',
-    heroDescription:
-      'An anthology of endeavors, technical articulations, and algorithmic craftsmanship manifesting my ventures into software orchestration, drone-centric robotics, and digital interface alchemy.',
+    heroDescription: "Where I've worked, from front-end roles to leading an engineering team.",
     seoTitle: 'Experience',
     seoDescription:
       'Work experience of Azra Muhammad Bhaskarogra, from front-end engineering at KodingWorks and DirectMail to leading software engineering at Lazuardy.',
   },
   gallery: {
     heroTitle: 'Gallery',
-    heroDescription:
-      'A curated visual anthology capturing fragments and chronicles of my technological odyssey—showcasing endeavors in software craftsmanship, robotic ingenuity, collaborative ventures, and digital explorations.',
+    heroDescription: "Photos from competitions, community events and the teams I've worked with.",
     seoTitle: 'Gallery',
     seoDescription:
       "Photos from Azra Muhammad Bhaskarogra's journey in software, robotics competitions, community events and teamwork, from KRTI to GDG DevFest.",
   },
   blog: {
     heroTitle: 'Blog',
-    heroDescription:
-      'The entirety of my musings and annotations throughout this existence abundant with melodrama.',
+    heroDescription: "Notes on software, drones and whatever else I'm working on.",
     seoTitle: 'My thoughts about Design and Tech',
     seoDescription: `Posts by ${name} on software, drones, robotics and building a company, written in English and Bahasa Indonesia.`,
   },
   contact: {
     heroTitle: 'Contact',
     heroDescription:
-      'A digital conduit facilitating seamless discourse, collaboration overtures, and exchanges of inventive ideations—bridging connections beyond mere keystrokes.',
+      'Want to work together, ask something or just say hi? Reach me on any of these.',
     seoTitle: 'Contact',
     seoDescription:
       'Get in touch with Azra Muhammad Bhaskarogra for collaborations, inquiries or a friendly chat. Find him on LinkedIn, GitHub, X, Instagram or by email.',

@@ -22,9 +22,9 @@ import { navigation } from '@/lib/content/local-data/navigation';
 import { contactLinks, pageCopy, person, siteSeo } from '@/lib/content/local-data/site';
 import { works } from '@/lib/content/local-data/works';
 import { withSlugs } from '@/lib/content/slug';
-import type { RichTextDocument } from '@/lib/content/types';
 import { ChangeLog, tidyTechStack, tidyText, toYear } from './migrate-content/changes';
 import { differences } from './migrate-content/compare';
+import { toLexical } from './migrate-content/lexical';
 import { MediaImporter, withRetries } from './migrate-content/media';
 import { convertMdx } from './migrate-content/markdown';
 import { renderReport } from './migrate-content/report';
@@ -63,8 +63,8 @@ const formatMonth = (iso: string) => {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 };
 
-// The period labels only say a year for some roles. These months come from the role's own
-// description (for example "since February 2024"), and are used for the start and end dates.
+// The period labels only say a year for some roles. These months came from the roles' original
+// descriptions (for example "since February 2024"), and are used for the start and end dates.
 const MONTHS_FROM_DESCRIPTION: Record<
   string,
   { start?: [number, number]; end?: [number, number] }
@@ -75,45 +75,6 @@ const MONTHS_FROM_DESCRIPTION: Record<
   },
   KodingWorks: { start: [2019, 12], end: [2023, 10] },
 };
-
-const textNode = (text: string, format = 0) => ({
-  type: 'text',
-  text,
-  format,
-  detail: 0,
-  mode: 'normal',
-  style: '',
-  version: 1,
-});
-
-const toLexical = (document: RichTextDocument) => ({
-  root: {
-    type: 'root',
-    format: '',
-    indent: 0,
-    version: 1,
-    direction: 'ltr',
-    // The local data holds paragraphs of plain or bold/italic text only.
-    children: document.root.children.flatMap((paragraph) =>
-      paragraph.type !== 'paragraph'
-        ? []
-        : [
-            {
-              type: 'paragraph',
-              format: '',
-              indent: 0,
-              version: 1,
-              direction: 'ltr',
-              textFormat: 0,
-              textStyle: '',
-              children: paragraph.children.flatMap((node) =>
-                node.type === 'text' ? [textNode(node.text, node.format)] : [],
-              ),
-            },
-          ],
-    ),
-  },
-});
 
 // --- Planned writes ----------------------------------------------------------------------
 

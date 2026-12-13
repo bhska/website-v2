@@ -8,6 +8,8 @@
 #   task            migrate-content: the first import (it puts file content back over the fields
 #                   it sets, so do not re-run it after editing in the admin).
 #                   seed-uses-and-bio: Uses Items and person.bio, created only where missing.
+#                   update-copy: the December 2026 content update (new work, plainer copy); a
+#                   text is replaced only while it still equals the old one.
 name: Migrate content
 
 on:
@@ -27,6 +29,7 @@ on:
         options:
           - migrate-content
           - seed-uses-and-bio
+          - update-copy
         default: migrate-content
 
 permissions:
@@ -85,7 +88,7 @@ jobs:
           S3_REGION: auto
           SKIP_ENV_VALIDATION: '1'
       - name: Migrate
-        run: bun run ${{ inputs.task == 'seed-uses-and-bio' && 'seed:uses-and-bio' || 'migrate:content' }} ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: bun run ${{ inputs.task == 'seed-uses-and-bio' && 'seed:uses-and-bio' || inputs.task == 'update-copy' && 'update:copy' || 'migrate:content' }} ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           # The direct (unpooled) connection: the script holds transactions while uploading.
           DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
@@ -100,7 +103,8 @@ jobs:
           # (Spotify, Better Stack, ...) are not available here.
           SKIP_ENV_VALIDATION: '1'
       - name: Upload report
-        if: always()
+        # Only migrate-content writes the report; the other tasks print to the log.
+        if: always() && inputs.task == 'migrate-content'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: migration-report

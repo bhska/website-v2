@@ -16,7 +16,7 @@ const Awards = async () => {
           <div className="border-b px-6 py-6 font-mono md:px-8">
             <h2 className="text-3xl font-medium text-balance">Awards & Recognition</h2>
             <p className="text-muted-foreground mt-1 max-w-[600px] text-sm text-pretty">
-              Honors received for contributions in design, development, and open source.
+              Competitions I've placed in, mostly in computer networking and cyber security.
             </p>
           </div>
 

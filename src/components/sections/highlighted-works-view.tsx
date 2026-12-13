@@ -62,7 +62,7 @@ export function HighlightedWorksView({
           <div className="space-y-1">
             <h2 className="font-mono text-3xl font-medium text-balance">Highlighted Work</h2>
             <p className="text-muted-foreground max-w-[600px] text-sm text-pretty">
-              Selected projects showcasing my expertise in building digital experiences.
+              A few of the projects I'm most glad I built.
             </p>
           </div>
           {showLink && (

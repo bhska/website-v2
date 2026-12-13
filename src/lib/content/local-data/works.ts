@@ -1,5 +1,23 @@
 // Raw content for the local adapter. Only `../local.ts` may import this.
 export const works = [
+  // 2026
+  {
+    description:
+      'Event app for DevFest Semarang attendees and organisers. Attendees get their ticket, a QR code that changes every 30 seconds for check-in, the rundown, track selection and a networking feature that groups people with shared interests. Organisers run gate check-in, forms and timed networking rounds from an admin panel.',
+    images: [
+      '/images/works/gdg-semarang-app-1.webp',
+      '/images/works/gdg-semarang-app-2.webp',
+      '/images/works/gdg-semarang-app-3.webp',
+      '/images/works/gdg-semarang-app-4.webp',
+    ],
+    techStack: ['React', 'Vite', 'Hono', 'Bun', 'PostgreSQL', 'DrizzleORM', 'Redis', 'Docker'],
+    title: 'GDG Semarang App',
+    client: 'GDG Semarang',
+    year: '2026',
+    category: 'Web, Mobile',
+    participation: 'Full-Stack Developer',
+    url: 'https://app.gdgsemarang.com',
+  },
   // 2025
   {
     description:
@@ -12,8 +30,7 @@ export const works = [
     participation: 'Full-Stack Developer',
   },
   {
-    description:
-      'Web font platform with modern monorepo architecture using Turborepo for efficient builds and Next.js for optimal performance.',
+    description: 'Web font platform built as a Turborepo monorepo with Next.js.',
     techStack: ['Next.js', 'Turborepo', 'TypeScript', 'TailwindCSS'],
     title: 'Zingfont',
     client: 'Zingfont',
@@ -23,7 +40,7 @@ export const works = [
   },
   {
     description:
-      'Creative agency landing page built with WordPress and Bricks page builder, featuring modern design and smooth animations.',
+      'Landing page for a creative agency, built in WordPress with the Bricks page builder.',
     techStack: ['WordPress', 'Bricks Editor'],
     title: 'Creatype Studio Landing Page',
     client: 'Creatype Studio',
@@ -48,7 +65,7 @@ export const works = [
   },
   {
     description:
-      'Progressive web application for cryptocurrency exchange with real-time data, wallet integration, and seamless trading experience.',
+      'Progressive web app for a cryptocurrency exchange, with live market data and wallet integration.',
     images: [
       'https://bucket.bhsk.dev/nommia-pwa-1.png',
       'https://bucket.bhsk.dev/nommia-pwa-2.png',
@@ -145,7 +162,7 @@ export const works = [
   },
   {
     description:
-      'Comprehensive security patrol management system with real-time tracking, incident reporting, and mobile app integration for campus security operations.',
+      'Security patrol system for campus guards, with live location tracking, incident reports and a companion mobile app.',
     images: [
       'https://bucket.bhsk.dev/patroli-satpam-1.png',
       'https://bucket.bhsk.dev/patroli-satpam-2.png',
@@ -168,7 +185,7 @@ export const works = [
   },
   {
     description:
-      'Official village profile website showcasing community information, government services, announcements, and digital governance for Baleharjo Village.',
+      'Official website of Baleharjo Village, with village information, public services and announcements.',
     images: ['https://bucket.bhsk.dev/baleharjo-1.png', 'https://bucket.bhsk.dev/baleharjo-2.png'],
     techStack: [
       'Nextjs',
@@ -219,7 +236,7 @@ export const works = [
   // 2024
   {
     description:
-      'Mobile application design for security patrol system featuring intuitive interface for incident reporting, real-time location tracking, and task management.',
+      'Mobile app design for the campus security patrol system: incident reports, live location tracking and patrol tasks.',
     images: ['https://bucket.bhsk.dev/portfolio-4.png'],
     techStack: ['Figma'],
     title: 'Patroli Satpam - Mobile',
@@ -253,7 +270,7 @@ export const works = [
   },
   {
     description:
-      'Company profile website for HMIF student organization showcasing projects, events, and member achievements with modern animated design.',
+      'Company profile website for the HMIF student organisation, covering its projects, events and the achievements of its members.',
     images: ['https://bucket.bhsk.dev/ipro-1.png', 'https://bucket.bhsk.dev/ipro-2.png'],
     techStack: ['Nextjs', 'React', 'Typescript', 'TailwindCSS', 'Vercel', 'Motion'],
     title: 'Informatics Project - Company Profile',
@@ -298,7 +315,7 @@ export const works = [
   },
   {
     description:
-      'E-commerce platform for furniture retail with product catalog, shopping cart, and seamless checkout experience.',
+      'Online store for a furniture retailer, with a product catalogue, shopping cart and checkout.',
     images: [
       'https://bucket.bhsk.dev/furniboost-1.png',
       'https://bucket.bhsk.dev/furniboost-2.png',
@@ -342,7 +359,7 @@ export const works = [
   },
   {
     description:
-      'Initial design draft for ongoing story platform showcasing narrative-driven content with interactive storytelling elements.',
+      'First design draft of Informatics Ongoing Story, an interactive story site for HMIF.',
     images: ['https://bucket.bhsk.dev/portfolio-7.png'],
     techStack: ['Figma'],
     title: 'Informatics Ongoing Story - Draft',
@@ -375,8 +392,7 @@ export const works = [
     category: 'Web',
   },
   {
-    description:
-      'Progressive web application for hotel booking and reservation management with real-time availability and seamless booking flow.',
+    description: 'Progressive web app for booking hotel rooms, with live availability.',
     images: [
       'https://bucket.bhsk.dev/haidafam-1.png',
       'https://bucket.bhsk.dev/haidafam-2.png',
@@ -391,7 +407,7 @@ export const works = [
   },
   {
     description:
-      'Comprehensive hospitality dashboard for hotel staff managing reservations, guest services, and operational analytics.',
+      'Dashboard for hotel staff to manage reservations, guest requests and daily reports.',
     images: [
       'https://bucket.bhsk.dev/dafam-1.png',
       'https://bucket.bhsk.dev/dafam-2.png',
@@ -415,8 +431,7 @@ export const works = [
     category: 'UI/UX',
   },
   {
-    description:
-      'Progressive web application upgrade for Warung merchant platform with enhanced features and improved performance.',
+    description: 'Second version of the Warung merchant PWA, with new features and faster pages.',
     images: [
       'https://bucket.bhsk.dev/warung-v2-1.png',
       'https://bucket.bhsk.dev/warung-v2-2.png',

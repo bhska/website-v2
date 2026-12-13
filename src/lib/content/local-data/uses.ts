@@ -36,6 +36,7 @@ const CATEGORY_OF: Record<string, Category> = {
   'Node.js': 'Frameworks',
   Express: 'Frameworks',
   'Bricks Editor': 'Frameworks',
+  Bun: 'Frameworks',
 
   Supabase: 'Databases',
   Firebase: 'Databases',
@@ -44,10 +45,12 @@ const CATEGORY_OF: Record<string, Category> = {
   PostgreSQL: 'Databases',
   DrizzleORM: 'Databases',
   PrismaORM: 'Databases',
+  Redis: 'Databases',
 
   Figma: 'Tools',
   Vercel: 'Tools',
   Turborepo: 'Tools',
+  Docker: 'Tools',
   OpenAI: 'Tools',
   Stripe: 'Tools',
   'Cloud Functions': 'Tools',
